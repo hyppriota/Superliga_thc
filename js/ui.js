@@ -110,7 +110,7 @@ function clinchTag(tags){
 
 /* ---- Suspendidos de un partido (modo editor) ---- */
 const suspMotivo=r=>[r.genY?`<span class="pill y">🟨 amarillas</span>`:'',r.genR?`<span class="pill r">🟥 roja${r.genR>1?'s':''}</span>`:''].join('');
-const suspPend=r=>`<span class="pill pend">⛔ ${r.pend} partido${r.pend>1?'s':''}</span>`;
+const suspPend=r=>`<span class="pill pend" title="Partidos de suspensión que le quedan, contando este">⛔ Le queda${r.pend>1?'n':''} ${r.pend} partido${r.pend>1?'s':''}</span>`;
 function suspLine(m){
  const rows=suspendedFor(m);if(!rows.length)return'';
  return `<div class="susp-line" role="note">⛔ No pueden jugar: ${rows.map(r=>`<b>${esc(r.p.name)}</b> <span class="mu">(${tn(r.p.team)})</span>`).join(', ')}</div>`;

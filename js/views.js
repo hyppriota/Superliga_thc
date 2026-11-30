@@ -35,7 +35,7 @@ const V={
   const row=({r,m},lab)=>`<div class="discrow"><div class="discname"><a href="#/equipos?team=${r.p.team}">${esc(r.p.name)}</a><span class="mu">${tn(r.p.team)} · ${esc(lab)} vs ${tn(r.p.team===m.home?m.away:m.home)}</span></div><div class="discsanc">${suspMotivo(r)}${suspPend(r)}</div></div>`;
   const none='<div class="empty" style="padding:10px">Nadie suspendido.</div>';
   return `<div class="box"><h3>🚫 No pueden jugar la próxima fecha<span>${DIVS[S.div]}</span></h3>
-   ${round!=null?`<div class="leg" style="padding-top:8px">Liga · Fecha ${round}</div>${liga.map(x=>row(x,'Fecha '+round)).join('')||none}`:''}
+   ${round!=null?`<div class="leg" style="padding-top:8px">Liga · próximo partido de cada equipo</div>${liga.map(x=>row(x,'Fecha '+x.m.round)).join('')||none}`:''}
    <div class="leg" style="padding-top:8px">Copa THC · próximo partido de cada equipo</div>${copa.map(x=>row(x,faseTxt(x.m))).join('')||none}
    <div class="lg">Se actualiza solo con las tarjetas y las suspensiones cumplidas que marca el editor.</div></div>`;
  },
