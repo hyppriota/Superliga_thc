@@ -190,8 +190,8 @@ const V={
    return`<div class="box"><h3>Historial${isCup?' · Copa THC':' · Liga'}</h3>${top.map(row).join('')||vacio}${rest.length?`<div id="${rid}" class="hide">${rest.map(row).join('')}</div><span class="vm" id="${rid}b" onclick="toggleList('${rid}')">Ver más</span>`:''}
    <div class="lg">${reglaTxt}${!isCup?' ⚠️ = a una amarilla de la próxima suspensión.':''}</div></div>`;};
   return alerta
-   +tabla(ligaRows,false,'Liga: cada 3 amarillas acumuladas = 1 partido (3, 6, 9…). Cada roja = 1 partido directo y acumulativo (1, 2, 3…).')
-   +tabla(copaRows,true,'Copa THC: cada 2 amarillas acumuladas = 1 partido (2, 4, 6…). Cada roja = 1 partido directo y acumulativo (1, 2, 3…). Más estricta por tener menos partidos. Si el equipo queda eliminado, lo pendiente se anula porque ya no hay partidos para cumplirlo.')
+   +tabla(ligaRows,false,'Liga: cada 3 amarillas acumuladas = 1 partido (3, 6, 9…). Rojas escalonadas: la 1ª roja de la temporada = 1 partido, la 2ª = 2, la 3ª = 3, y así.')
+   +tabla(copaRows,true,'Copa THC: cada 2 amarillas acumuladas = 1 partido (2, 4, 6…). Rojas escalonadas: la 1ª roja = 1 partido, la 2ª = 2, la 3ª = 3. Más estricta por tener menos partidos. Si el equipo queda eliminado, lo pendiente se anula porque ya no hay partidos para cumplirlo.')
    +`<div class="lg">"Generadas" se calcula solo, a partir de las tarjetas, y nunca se resetea. "Cumplidas" la marca el editor a mano cada vez que un jugador se baja esa suspensión en un partido real; "Pendientes" es la resta de ambas.</div>`;
  },
 

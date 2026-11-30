@@ -157,8 +157,10 @@ function applyRules(){
 }
 
 /* Disciplina.
-   Liga: cada 3 amarillas acumuladas = 1 partido; cada roja = 1 partido.
-   Copa: cada 2 amarillas acumuladas = 1 partido; cada roja = 1 partido. */
+   Liga: cada 3 amarillas acumuladas = 1 partido. Copa: cada 2 amarillas = 1 partido.
+   Rojas escalonadas (estilo FA/Premier): la 1ª roja de la temporada = 1 partido, la 2ª = 2,
+   la 3ª = 3… Total acumulado por n rojas = 1+2+…+n = n(n+1)/2. */
+const redGen=rc=>{rc=Math.max(0,rc||0);return rc*(rc+1)/2};
 /* Equipos que ya no juegan la copa: perdieron una llave ya definida, o la copa terminó
    (final definida: el campeón tampoco tiene más partidos). Se calcula siempre desde los
    resultados, así que si se corrige un resultado, el equipo vuelve a estar en carrera. */
@@ -172,7 +174,7 @@ function disciplineRows(list,isCup){
  const Ny=isCup?2:3;
  const out=isCup?cupOutTeams():new Set();
  return list.filter(p=>p.yc>0||p.rc>0).map(p=>{
-  const genY=Math.floor(p.yc/Ny),genR=p.rc,gen=genY+genR,done=p.suspDone||0;
+  const genY=Math.floor(p.yc/Ny),genR=redGen(p.rc),gen=genY+genR,done=p.suspDone||0;
   let pend=Math.max(0,gen-done),anul=0;
   // Copa: si su equipo ya no juega, lo pendiente no se puede cumplir → se anula (no se borra nada).
   if(isCup&&pend>0&&out.has(p.team)){anul=pend;pend=0}
@@ -191,7 +193,7 @@ function cardsOf(pid,isCup){
  let y=0,r=0;(isCup?db.cup:db.matches).forEach(m=>(m.ev||[]).forEach(e=>{if(e.p===pid){if(e.t==='Y')y++;else if(e.t==='R')r++}}));
  return{y,r};
 }
-const suspGen=(c,isCup)=>Math.floor(c.y/(isCup?2:3))+c.r;
+const suspGen=(c,isCup)=>Math.floor(c.y/(isCup?2:3))+redGen(c.r);
 /* Cosas a revisar en un partido finalizado. */
 function matchIssues(m){
  const out=[],g=evGoals(m),mv=(m.ev||[]).filter(e=>e.t==='M').length;
@@ -225,7 +227,7 @@ function suspendedFor(m){
  const here=(p,t)=>(m.ev||[]).filter(e=>e.p===p.id&&e.t===t).length;
  return list.filter(p=>(p.team===m.home||p.team===m.away)&&!out.has(p.team)).map(p=>{
   const yc=(p.yc||0)-here(p,'Y'),rc=(p.rc||0)-here(p,'R');
-  const genY=Math.floor(yc/Ny),genR=rc,pend=Math.max(0,genY+genR-(p.suspDone||0));
+  const genY=Math.floor(yc/Ny),genR=redGen(rc),pend=Math.max(0,genY+genR-(p.suspDone||0));
   return{p,isCup,genY,genR,pend};
  }).filter(r=>r.pend>0).sort((a,b)=>(a.p.team===m.home?0:1)-(b.p.team===m.home?0:1)||a.p.name.localeCompare(b.p.name));
 }

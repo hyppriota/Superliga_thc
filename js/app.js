@@ -194,7 +194,7 @@ function addEv(id,t,p,team){
  // Tarjeta que genera una suspensión nueva en esta competición
  if(t==='Y'||t==='R'){
   const isCup=!!m.llave,c=cardsOf(p,isCup),prev={y:c.y-(t==='Y'),r:c.r-(t==='R')};
-  if(suspGen(c,isCup)>suspGen(prev,isCup))toast(`🚫 ${anyP(p)?.name} queda suspendido para el próximo partido de ${isCup?'copa':'liga'} (${t==='R'?'roja':`${c.y} amarillas`}).`,'error',7000);
+  if(suspGen(c,isCup)>suspGen(prev,isCup))toast(`🚫 ${anyP(p)?.name} queda suspendido para el próximo partido de ${isCup?'copa':'liga'} (${t==='R'?(c.r>1?`${c.r}ª roja: ${c.r} partidos`:'roja'):`${c.y} amarillas`}).`,'error',7000);
  }
 }
 /* Agregar un jugador sin salir de la ventana de eventos */
