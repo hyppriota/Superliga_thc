@@ -280,3 +280,69 @@ function titleLine(tid){
   .sort((x,y)=>y.ys[0].localeCompare(x.ys[0]));
  return rows.map(({t,ys})=>`<div class="ttits" title="${esc(t)}"><span class="tico">🏆</span>${ys.length>1?ys.length+'× ':''}${esc(t.replace(/^Campe[oó]n\s+/i,''))} ${esc(ys.join(', '))}</div>`).join('');
 }
+
+/* ---- Datos de la fecha: frases generadas solas a partir de los resultados de liga ----
+   Se calculan en el navegador cada vez que se abre la página, así que cambian con cada resultado.
+   Cada dato tiene un puntaje (qué tan llamativo es); la portada muestra una mezcla de los mejores. */
+function insights(dv){
+ const out=[],B=x=>`<b>${x}</b>`,tl=id=>`<a href="#/equipos?team=${id}">${tn(id)}</a>`;
+ const add=(tid,sc,tone,ico,txt)=>out.push({tid,sc,tone,ico,txt});
+ const fin=db.matches.filter(m=>m.div===dv&&m.status==='fin').sort((a,b)=>a.round-b.round);
+ if(!fin.length)return out;
+ const run=(seq,f)=>{let n=0;for(let i=seq.length-1;i>=0&&f(seq[i]);i--)n++;return n};
+ db.teams.filter(t=>t.div===dv).forEach(t=>{
+  const ms=fin.filter(m=>m.home===t.id||m.away===t.id);
+  const seq=ms.map(m=>m.home===t.id?{f:m.hg,c:m.ag}:{f:m.ag,c:m.hg});
+  if(seq.length<3)return;
+  const gana=run(seq,x=>x.f>x.c),inv=run(seq,x=>x.f>=x.c),pierde=run(seq,x=>x.f<x.c),sing=run(seq,x=>x.f<=x.c),
+   valla=run(seq,x=>x.c===0),sinm=run(seq,x=>x.f===0),marca=run(seq,x=>x.f>0),gf5=seq.slice(-5).reduce((s,x)=>s+x.f,0);
+  if(gana>=3)add(t.id,gana*3+(inv-gana)*.8,'up','🚀',`${tl(t.id)} encadena ${B(gana+' victorias seguidas')}${inv>gana+1?` y suma ${B(inv+' sin perder')}`:''}`);
+  else if(inv>=4)add(t.id,inv*1.6,'up','🔥',`${tl(t.id)} suma ${B(inv+' partidos sin perder')}`);
+  if(valla>=3)add(t.id,valla*2.6,'up','🧤',`${tl(t.id)} lleva ${B(valla+' partidos con la valla invicta')}`);
+  if(marca>=6)add(t.id,marca*1.2,'up','⚽',`${tl(t.id)} marcó en sus ${B('últimos '+marca+' partidos')}`);
+  if(gf5>=10)add(t.id,gf5,'up','💥',`${tl(t.id)}, delantera encendida: ${B(gf5+' goles en los últimos 5 partidos')}`);
+  if(pierde>=3)add(t.id,pierde*2.6+(sing-pierde)*.8,'down','📉',sing>pierde+2?`${tl(t.id)} no gana hace ${B(sing+' partidos')} y viene de ${B(pierde+' derrotas seguidas')}`:`${tl(t.id)} no levanta: ${B(pierde+' derrotas seguidas')}`);
+  else if(sing>=5)add(t.id,sing*1.3,'down','⏳',`${tl(t.id)} no gana hace ${B(sing+' partidos')}`);
+  if(sinm>=3)add(t.id,sinm*2.6,'down','😶',`${tl(t.id)} lleva ${B(sinm+' partidos sin marcar')}`);
+  // Jugadores del equipo: goles y MVP en sus últimos partidos de liga
+  const last5=ms.slice(-5),pids=new Set();ms.forEach(m=>(m.ev||[]).forEach(e=>{if(anyP(e.p)?.team===t.id)pids.add(e.p)}));
+  pids.forEach(pid=>{
+   const p=anyP(pid),has=(m,k)=>(m.ev||[]).some(e=>e.p===pid&&e.t===k);
+   const g5=last5.reduce((s,m)=>s+(m.ev||[]).filter(e=>e.p===pid&&e.t==='G').length,0);
+   const seguidos=run(ms,m=>has(m,'G')),mvps=run(ms,m=>has(m,'M'));
+   const who=`${B(esc(p.name))} <span class="mu">(${tn(t.id)})</span>`;
+   if(seguidos>=3)add(t.id,seguidos*2.6,'up','🔁',`${who} marcó en ${B(seguidos+' partidos seguidos')}`);
+   else if(g5>=4)add(t.id,g5*2,'up','🎯',`${who} lleva ${B(g5+' goles en los últimos 5 partidos')}`);
+   if(mvps>=2)add(t.id,mvps*3,'up','🏅',`${who} fue MVP en ${B(mvps+' partidos seguidos')}`);
+  });
+ });
+ // La fecha más reciente: goleada y partido con más goles
+ const lr=fin[fin.length-1].round,rm=fin.filter(m=>m.round===lr);
+ const gol=rm.slice().sort((a,b)=>Math.abs(b.hg-b.ag)-Math.abs(a.hg-a.ag)||(b.hg+b.ag)-(a.hg+a.ag))[0];
+ if(gol&&Math.abs(gol.hg-gol.ag)>=3){const w=gol.hg>gol.ag?gol.home:gol.away;add(w,Math.abs(gol.hg-gol.ag)*2.2,'neu','💣',`Goleada de la Fecha ${lr}: ${tl(gol.home)} ${B(gol.hg+'-'+gol.ag)} ${tl(gol.away)}`)}
+ // Líder: ventaja sobre el 2º (si el título no está definido)
+ const st=standings(dv),cl=clinches(dv);
+ if(st.length>1&&!(cl[st[0].id]||[]).includes('champ')){const d=st[0].pts-st[1].pts;if(d>=4)add(st[0].id,d*1.1,'neu','👑',`${tl(st[0].id)} le saca ${B(d+' puntos')} al segundo`)}
+ return out;
+}
+/* Elige qué mostrar: los más llamativos, con algo de azar para que cada visita varíe,
+   como máximo un dato por equipo y mezclando buenas y malas noticias. */
+function pickInsights(list,n){
+ const r=list.map(x=>({...x,k:x.sc*(.65+Math.random()*.7)})).sort((a,b)=>b.k-a.k);
+ const out=[],used=new Set();
+ for(const x of r){if(out.length>=n)break;if(used.has(x.tid))continue;
+  if(out.filter(o=>o.ico===x.ico).length>=2)continue; // no más de 2 datos del mismo tipo
+  if(out.length===n-1&&!out.some(o=>o.tone==='down')&&x.tone!=='down'){const d=r.find(o=>o.tone==='down'&&!used.has(o.tid));if(d){out.push(d);break}}
+  out.push(x);used.add(x.tid)}
+ return out.sort((a,b)=>b.sc-a.sc);
+}
+const insightRow=x=>`<div class="ins ${x.tone}"><span class="insi">${x.ico}</span>${crest(x.tid)}<span class="inst">${x.txt}</span></div>`;
+function insightsBox(dv){
+ const xs=pickInsights(insights(dv),5);if(!xs.length)return'';
+ return `<div class="box"><h3>📊 Datos de la fecha<span>${DIVS[dv]} · se actualiza con cada resultado</span></h3>${xs.map(insightRow).join('')}</div>`;
+}
+function teamInsightsBox(tid){
+ const t=T(tid);if(!t)return'';
+ const xs=insights(t.div).filter(x=>x.tid===tid).sort((a,b)=>b.sc-a.sc).slice(0,3);if(!xs.length)return'';
+ return `<div class="box"><h3>📊 Datos del momento</h3>${xs.map(insightRow).join('')}</div>`;
+}
