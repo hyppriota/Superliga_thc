@@ -269,6 +269,17 @@ function clinches(dv){
  return res;
 }
 
+/* Títulos del equipo: los cargados a mano (tabla "titulos") + el campeón de la Copa THC de la
+   temporada actual, que sale solo de la final. Si se corrige el resultado de la final, cambia solo. */
+function allTitles(){
+ const base=db.titulos||[];
+ const yr=(db.temporadas||[]).find(s=>s.is_current)?.year;
+ const fin=yr!=null?llaveAgg('FINAL-01'):null;
+ if(!fin?.decided)return base;
+ const y=String(yr),isCopa=x=>String(x.temporada)===y&&/copa thc/i.test(x.titulo);
+ return[...base.filter(x=>!isCopa(x)),{id:'auto-copa-'+y,team_id:fin.winner,temporada:y,titulo:'Campeón Copa THC',auto:true}];
+}
+
 /* Suspendidos para el próximo partido (público): liga = el próximo partido sin terminar
    de cada equipo (aunque su fecha ya se haya jugado a medias); copa = el próximo partido de
    cada equipo que sigue en carrera. Cada jugador una sola vez, en su próximo partido. */

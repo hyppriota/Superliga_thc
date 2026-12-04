@@ -251,7 +251,7 @@ function openKits(tid,kid){
  const ks=teamKits(tid);if(!ks.length)return;
  const k=ks.find(x=>x.id===kid)||ks[0],seasons=kitSeasons(tid),cur=ks[0].temporada;
  const thumb=x=>`<button class="kthumb ${x.id===k.id?'on':''}" onclick="openKits('${tid}','${x.id}')" aria-pressed="${x.id===k.id}"><img src="${esc(x.img)}" alt="" loading="lazy"><span>${esc(KIT_TIPOS[x.tipo]||x.tipo)}</span></button>`;
- const tits=(db.titulos||[]).filter(x=>x.team_id===tid).sort((a,b)=>String(b.temporada).localeCompare(String(a.temporada)));
+ const tits=allTitles().filter(x=>x.team_id===tid).sort((a,b)=>String(b.temporada).localeCompare(String(a.temporada)));
  const titleOf=s=>tits.filter(x=>String(x.temporada)===String(s)).map(x=>x.titulo).join(' · ');
  const badge=s=>{const t=titleOf(s);return t?`<span class="klogro">🏆 ${esc(t)}</span>`:''};
  const prev=Object.keys(seasons).filter(s=>s!==cur).sort((a,b)=>b.localeCompare(a));
@@ -274,7 +274,7 @@ function openKits(tid,kid){
 
 /* Títulos bajo el nombre del equipo: agrupa el mismo título ganado varias veces. */
 function titleLine(tid){
- const ts=(db.titulos||[]).filter(x=>x.team_id===tid);if(!ts.length)return'';
+ const ts=allTitles().filter(x=>x.team_id===tid);if(!ts.length)return'';
  const g={};ts.forEach(x=>(g[x.titulo]=g[x.titulo]||[]).push(String(x.temporada)));
  const rows=Object.entries(g).map(([t,ys])=>{ys.sort((a,b)=>b.localeCompare(a));return{t,ys}})
   .sort((x,y)=>y.ys[0].localeCompare(x.ys[0]));
