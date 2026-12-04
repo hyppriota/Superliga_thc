@@ -295,3 +295,53 @@ function nextSuspensions(dv){
   .flatMap(m=>suspendedFor(m).filter(r=>!seen.has(r.p.id)&&seen.add(r.p.id)).map(r=>({r,m})));
  return{round,liga,copa};
 }
+
+/* ---- Rachas y récords de la temporada (liga) ----
+   teamRuns: por equipo, la racha actual de cada tipo y la secuencia de resultados.
+   seasonBests: la racha más larga de cada tipo en toda la temporada (en cualquier momento),
+   con su dueño y entre qué fechas. Se archivan en la tabla "records" (archiveRecords). */
+const runEnd=(seq,f)=>{let n=0;for(let i=seq.length-1;i>=0&&f(seq[i]);i--)n++;return n};
+const RUN_F={invicto:x=>x.f>=x.c,victorias:x=>x.f>x.c,derrotas:x=>x.f<x.c,singanar:x=>x.f<=x.c,valla:x=>x.c===0,sinmarcar:x=>x.f===0,marca:x=>x.f>0};
+function maxRun(seq,f){let best={v:0},n=0,s=null;seq.forEach(x=>{if(f(x)){if(!n)s=x.r;n++;if(n>best.v)best={v:n,desde:s,hasta:x.r}}else n=0});return best}
+let _runsCache={key:null};
+function teamRuns(dv){
+ const fin=db.matches.filter(m=>m.div===dv&&m.status==='fin').sort((a,b)=>a.round-b.round);
+ const key=dv+'|'+fin.map(m=>m.id+':'+m.hg+'-'+m.ag+':'+(m.ev||[]).length).join(',')+'|'+db.players.length;
+ if(_runsCache[dv]&&_runsCache[dv].key===key)return _runsCache[dv].v;
+ const v=db.teams.filter(t=>t.div===dv).map(t=>{
+  const ms=fin.filter(m=>m.home===t.id||m.away===t.id);
+  const seq=ms.map(m=>m.home===t.id?{f:m.hg,c:m.ag,r:m.round}:{f:m.ag,c:m.hg,r:m.round});
+  const cur={},best={};Object.entries(RUN_F).forEach(([k,f])=>{cur[k]=runEnd(seq,f);best[k]=maxRun(seq,f)});
+  return{tid:t.id,ms,seq,cur,best,last:seq.length?seq[seq.length-1].r:null};
+ });
+ _runsCache[dv]={key,v};return v;
+}
+function seasonBests(dv){
+ const R=teamRuns(dv),out={};
+ const better=(o,c)=>!o||c.valor>o.valor||(c.valor===o.valor&&c.hasta<o.hasta); // empate: gana quien lo logró primero
+ R.forEach(({tid,best,ms})=>{
+  Object.keys(RUN_F).forEach(k=>{const b=best[k];if(b.v&&better(out[k],{valor:b.v,hasta:b.hasta}))out[k]={tipo:k,team_id:tid,player_id:null,valor:b.v,desde:b.desde,hasta:b.hasta}});
+  // jugador: partidos seguidos marcando
+  const pids=new Set();ms.forEach(m=>(m.ev||[]).forEach(e=>{if(e.t==='G'&&anyP(e.p)?.team===tid)pids.add(e.p)}));
+  pids.forEach(pid=>{const seq=ms.map(m=>({r:m.round,g:(m.ev||[]).some(e=>e.p===pid&&e.t==='G')}));const b=maxRun(seq,x=>x.g);
+   if(b.v&&better(out.goleador,{valor:b.v,hasta:b.hasta}))out.goleador={tipo:'goleador',team_id:tid,player_id:pid,nombre:anyP(pid)?.name||null,valor:b.v,desde:b.desde,hasta:b.hasta}});
+ });
+ db.matches.filter(m=>m.div===dv&&m.status==='fin').forEach(m=>{const mg=Math.abs(m.hg-m.ag);if(!mg)return;
+  if(better(out.goleada,{valor:mg,hasta:m.round}))out.goleada={tipo:'goleada',team_id:m.hg>m.ag?m.home:m.away,player_id:null,valor:mg,desde:m.round,hasta:m.round,detalle:`${T(m.home)?.name||m.home} ${m.hg}-${m.ag} ${T(m.away)?.name||m.away}`}});
+ return out;
+}
+const curYear=()=>(db.temporadas||[]).find(s=>s.is_current)?.year??null;
+/* Mejor marca archivada de temporadas anteriores (no cuenta la actual, que se calcula en vivo). */
+function historicBest(dv,tipo){
+ const y=curYear();let b=null;
+ (db.records||[]).forEach(r=>{if(r.div===dv&&r.tipo===tipo&&r.temporada!==y&&(!b||r.valor>b.valor))b=r});
+ return b;
+}
+/* Filas a archivar para la temporada actual (una por tipo y división). */
+function recordRows(){
+ const y=curYear();if(y==null)return[];
+ const rows=[];['thc','sl2'].forEach(dv=>Object.values(seasonBests(dv)).forEach(b=>rows.push({
+  id:`${b.tipo}|${dv}|${y}`,tipo:b.tipo,div:dv,temporada:y,team_id:b.team_id,player_id:b.player_id||null,
+  nombre:b.nombre||(T(b.team_id)?.name??null),valor:b.valor,desde:b.desde??null,hasta:b.hasta??null,detalle:b.detalle||null})));
+ return rows;
+}

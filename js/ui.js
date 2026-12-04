@@ -283,66 +283,83 @@ function titleLine(tid){
 
 /* ---- Datos de la fecha: frases generadas solas a partir de los resultados de liga ----
    Se calculan en el navegador cada vez que se abre la página, así que cambian con cada resultado.
-   Cada dato tiene un puntaje (qué tan llamativo es); la portada muestra una mezcla de los mejores. */
+   Cada dato tiene un puntaje (qué tan llamativo es); la portada muestra una mezcla de los mejores.
+   Si la racha es la mejor (o peor) de la temporada, o supera el archivo histórico (tabla "records"),
+   se agrega ese logro a la frase. */
+const REC_TXT={ // [cómo se nombra el récord, si es "bueno"]
+ invicto:['la racha invicta más larga',1],victorias:['la racha de victorias más larga',1],valla:['la racha de vallas invictas más larga',1],
+ marca:['la racha marcando más larga',1],goleador:['la racha goleadora más larga',1],
+ derrotas:['la peor racha de derrotas',0],singanar:['la peor racha sin ganar',0],sinmarcar:['la peor sequía goleadora',0],goleada:['la goleada más amplia',1]};
+function recNote(dv,tipo,cur,tid,pid,hasta){
+ const sb=seasonBests(dv)[tipo],h=historicBest(dv,tipo),nm=REC_TXT[tipo][0];
+ if(!sb)return null;
+ const who=b=>esc(b.player_id?(anyP(b.player_id)?.name||b.nombre||''):(T(b.team_id)?.name||b.nombre||''));
+ const span=b=>b.desde===b.hasta?`F${b.hasta}`:`F${b.desde}–F${b.hasta}`;
+ if(cur===sb.valor-1&&cur>=3&&tipo!=='goleada')return{txt:`a uno de igualar ${nm} de la temporada (${who(sb)}, ${span(sb)})`,bonus:3};
+ if(cur<sb.valor)return null;
+ const mine=sb.team_id===tid&&(sb.player_id||null)===(pid||null)&&sb.hasta===hasta;
+ if(h&&cur>h.valor)return{txt:`récord histórico: ${nm} en la historia de la ${DIVS[dv]}`,bonus:12};
+ if(h&&cur===h.valor)return{txt:`iguala el récord histórico de la ${DIVS[dv]} (${esc(h.nombre||tn(h.team_id))}, ${h.temporada})`,bonus:9};
+ return mine?{txt:`${nm} de la temporada`,bonus:5}:{txt:`iguala ${nm} de la temporada (${who(sb)}, ${span(sb)})`,bonus:4};
+}
 function insights(dv){
  const out=[],B=x=>`<b>${x}</b>`,tl=id=>`<a href="#/equipos?team=${id}">${tn(id)}</a>`;
- const add=(tid,sc,tone,ico,txt)=>out.push({tid,sc,tone,ico,txt});
- const fin=db.matches.filter(m=>m.div===dv&&m.status==='fin').sort((a,b)=>a.round-b.round);
- if(!fin.length)return out;
- const run=(seq,f)=>{let n=0;for(let i=seq.length-1;i>=0&&f(seq[i]);i--)n++;return n};
- db.teams.filter(t=>t.div===dv).forEach(t=>{
-  const ms=fin.filter(m=>m.home===t.id||m.away===t.id);
-  const seq=ms.map(m=>m.home===t.id?{f:m.hg,c:m.ag}:{f:m.ag,c:m.hg});
+ const add=(tid,sc,tone,kind,txt,note)=>out.push({tid,sc:sc+(note?note.bonus:0),tone,kind,txt:txt+(note?`: <span class="insr">${note.txt}</span>`:'')});
+ const R=teamRuns(dv);if(!R.length)return out;
+ R.forEach(({tid,cur,seq,ms,last})=>{
   if(seq.length<3)return;
-  const gana=run(seq,x=>x.f>x.c),inv=run(seq,x=>x.f>=x.c),pierde=run(seq,x=>x.f<x.c),sing=run(seq,x=>x.f<=x.c),
-   valla=run(seq,x=>x.c===0),sinm=run(seq,x=>x.f===0),marca=run(seq,x=>x.f>0),gf5=seq.slice(-5).reduce((s,x)=>s+x.f,0);
-  if(gana>=3)add(t.id,gana*3+(inv-gana)*.8,'up','🚀',`${tl(t.id)} encadena ${B(gana+' victorias seguidas')}${inv>gana+1?` y suma ${B(inv+' sin perder')}`:''}`);
-  else if(inv>=4)add(t.id,inv*1.6,'up','🔥',`${tl(t.id)} suma ${B(inv+' partidos sin perder')}`);
-  if(valla>=3)add(t.id,valla*2.6,'up','🧤',`${tl(t.id)} lleva ${B(valla+' partidos con la valla invicta')}`);
-  if(marca>=6)add(t.id,marca*1.2,'up','⚽',`${tl(t.id)} marcó en sus ${B('últimos '+marca+' partidos')}`);
-  if(gf5>=10)add(t.id,gf5,'up','💥',`${tl(t.id)}, delantera encendida: ${B(gf5+' goles en los últimos 5 partidos')}`);
-  if(pierde>=3)add(t.id,pierde*2.6+(sing-pierde)*.8,'down','📉',sing>pierde+2?`${tl(t.id)} no gana hace ${B(sing+' partidos')} y viene de ${B(pierde+' derrotas seguidas')}`:`${tl(t.id)} no levanta: ${B(pierde+' derrotas seguidas')}`);
-  else if(sing>=5)add(t.id,sing*1.3,'down','⏳',`${tl(t.id)} no gana hace ${B(sing+' partidos')}`);
-  if(sinm>=3)add(t.id,sinm*2.6,'down','😶',`${tl(t.id)} lleva ${B(sinm+' partidos sin marcar')}`);
+  const{victorias:gana,invicto:inv,derrotas:pierde,singanar:sing,valla,sinmarcar:sinm,marca}=cur;
+  const gf5=seq.slice(-5).reduce((s,x)=>s+x.f,0),note=(k,v)=>recNote(dv,k,v,tid,null,last);
+  if(gana>=3)add(tid,gana*3+(inv-gana)*.8,'up','victorias',`${tl(tid)} encadena ${B(gana+' victorias seguidas')}${inv>gana+1?` y suma ${B(inv+' sin perder')}`:''}`,note('victorias',gana)||(inv>gana+1?note('invicto',inv):null));
+  else if(inv>=4)add(tid,inv*1.6,'up','invicto',`${tl(tid)} suma ${B(inv+' partidos sin perder')}`,note('invicto',inv));
+  if(valla>=3){const gk=db.players.filter(p=>p.team===tid&&p.position==='POR');
+   add(tid,valla*2.6,'up','valla',`${tl(tid)} lleva ${B(valla+' partidos con la valla invicta')}${gk.length===1?`, con ${B(esc(gk[0].name))} en el arco`:''}`,note('valla',valla))}
+  if(marca>=6)add(tid,marca*1.2,'up','marca',`${tl(tid)} marcó en sus ${B('últimos '+marca+' partidos')}`,note('marca',marca));
+  if(gf5>=10)add(tid,gf5,'up','gf5',`${tl(tid)}, delantera encendida: ${B(gf5+' goles en los últimos 5 partidos')}`);
+  if(pierde>=3){const big=sing>pierde+2;
+   add(tid,pierde*2.6+(sing-pierde)*.8,'down','derrotas',big?`${tl(tid)} no gana hace ${B(sing+' partidos')} y viene de ${B(pierde+' derrotas seguidas')}`:`${tl(tid)} no levanta: ${B(pierde+' derrotas seguidas')}`,big?note('singanar',sing):note('derrotas',pierde))}
+  else if(sing>=5)add(tid,sing*1.3,'down','singanar',`${tl(tid)} no gana hace ${B(sing+' partidos')}`,note('singanar',sing));
+  if(sinm>=3)add(tid,sinm*2.6,'down','sinmarcar',`${tl(tid)} lleva ${B(sinm+' partidos sin marcar')}`,note('sinmarcar',sinm));
   // Jugadores del equipo: goles y MVP en sus últimos partidos de liga
-  const last5=ms.slice(-5),pids=new Set();ms.forEach(m=>(m.ev||[]).forEach(e=>{if(anyP(e.p)?.team===t.id)pids.add(e.p)}));
+  const last5=ms.slice(-5),pids=new Set();ms.forEach(m=>(m.ev||[]).forEach(e=>{if(e.t==='G'||e.t==='M')if(anyP(e.p)?.team===tid)pids.add(e.p)}));
   pids.forEach(pid=>{
    const p=anyP(pid),has=(m,k)=>(m.ev||[]).some(e=>e.p===pid&&e.t===k);
    const g5=last5.reduce((s,m)=>s+(m.ev||[]).filter(e=>e.p===pid&&e.t==='G').length,0);
-   const seguidos=run(ms,m=>has(m,'G')),mvps=run(ms,m=>has(m,'M'));
-   const who=`${B(esc(p.name))} <span class="mu">(${tn(t.id)})</span>`;
-   if(seguidos>=3)add(t.id,seguidos*2.6,'up','🔁',`${who} marcó en ${B(seguidos+' partidos seguidos')}`);
-   else if(g5>=4)add(t.id,g5*2,'up','🎯',`${who} lleva ${B(g5+' goles en los últimos 5 partidos')}`);
-   if(mvps>=2)add(t.id,mvps*3,'up','🏅',`${who} fue MVP en ${B(mvps+' partidos seguidos')}`);
+   const seguidos=runEnd(ms,m=>has(m,'G')),mvps=runEnd(ms,m=>has(m,'M'));
+   const who=`${B(esc(p.name))} <span class="mu">(${tn(tid)})</span>`;
+   if(seguidos>=3)add(tid,seguidos*2.6,'up','goleador',`${who} marcó en ${B(seguidos+' partidos seguidos')}`,recNote(dv,'goleador',seguidos,tid,pid,last));
+   else if(g5>=4)add(tid,g5*2,'up','g5',`${who} lleva ${B(g5+' goles en los últimos 5 partidos')}`);
+   if(mvps>=2)add(tid,mvps*3,'up','mvp',`${who} fue MVP en ${B(mvps+' partidos seguidos')}`);
   });
  });
- // La fecha más reciente: goleada y partido con más goles
- const lr=fin[fin.length-1].round,rm=fin.filter(m=>m.round===lr);
+ // La fecha más reciente: goleada
+ const fin=db.matches.filter(m=>m.div===dv&&m.status==='fin'),lr=Math.max(...fin.map(m=>m.round)),rm=fin.filter(m=>m.round===lr);
  const gol=rm.slice().sort((a,b)=>Math.abs(b.hg-b.ag)-Math.abs(a.hg-a.ag)||(b.hg+b.ag)-(a.hg+a.ag))[0];
- if(gol&&Math.abs(gol.hg-gol.ag)>=3){const w=gol.hg>gol.ag?gol.home:gol.away;add(w,Math.abs(gol.hg-gol.ag)*2.2,'neu','💣',`Goleada de la Fecha ${lr}: ${tl(gol.home)} ${B(gol.hg+'-'+gol.ag)} ${tl(gol.away)}`)}
+ if(gol&&Math.abs(gol.hg-gol.ag)>=3){const w=gol.hg>gol.ag?gol.home:gol.away,mg=Math.abs(gol.hg-gol.ag);
+  add(w,mg*2.2,'neu','goleada',`Goleada de la Fecha ${lr}: ${tl(gol.home)} ${B(gol.hg+'-'+gol.ag)} ${tl(gol.away)}`,recNote(dv,'goleada',mg,w,null,lr))}
  // Líder: ventaja sobre el 2º (si el título no está definido)
  const st=standings(dv),cl=clinches(dv);
- if(st.length>1&&!(cl[st[0].id]||[]).includes('champ')){const d=st[0].pts-st[1].pts;if(d>=4)add(st[0].id,d*1.1,'neu','👑',`${tl(st[0].id)} le saca ${B(d+' puntos')} al segundo`)}
+ if(st.length>1&&!(cl[st[0].id]||[]).includes('champ')){const d=st[0].pts-st[1].pts;if(d>=4)add(st[0].id,d*1.1,'neu','lider',`${tl(st[0].id)} le saca ${B(d+' puntos')} al segundo`)}
  return out;
 }
 /* Elige qué mostrar: los más llamativos, con algo de azar para que cada visita varíe,
-   como máximo un dato por equipo y mezclando buenas y malas noticias. */
+   como máximo un dato por equipo, 2 del mismo tipo, y mezclando buenas y malas noticias. */
 function pickInsights(list,n){
  const r=list.map(x=>({...x,k:x.sc*(.65+Math.random()*.7)})).sort((a,b)=>b.k-a.k);
  const out=[],used=new Set();
  for(const x of r){if(out.length>=n)break;if(used.has(x.tid))continue;
-  if(out.filter(o=>o.ico===x.ico).length>=2)continue; // no más de 2 datos del mismo tipo
+  if(out.filter(o=>o.kind===x.kind).length>=2)continue;
   if(out.length===n-1&&!out.some(o=>o.tone==='down')&&x.tone!=='down'){const d=r.find(o=>o.tone==='down'&&!used.has(o.tid));if(d){out.push(d);break}}
   out.push(x);used.add(x.tid)}
  return out.sort((a,b)=>b.sc-a.sc);
 }
-const insightRow=x=>`<div class="ins ${x.tone}"><span class="insi">${x.ico}</span>${crest(x.tid)}<span class="inst">${x.txt}</span></div>`;
+const insightRow=x=>`<div class="ins ${x.tone}">${crest(x.tid)}<span class="inst">${x.txt}</span></div>`;
 function insightsBox(dv){
  const xs=pickInsights(insights(dv),5);if(!xs.length)return'';
- return `<div class="box"><h3>📊 Datos de la fecha<span>${DIVS[dv]} · se actualiza con cada resultado</span></h3>${xs.map(insightRow).join('')}</div>`;
+ return `<div class="box"><h3>Datos de la fecha<span>${DIVS[dv]} · se actualiza con cada resultado</span></h3>${xs.map(insightRow).join('')}</div>`;
 }
 function teamInsightsBox(tid){
  const t=T(tid);if(!t)return'';
  const xs=insights(t.div).filter(x=>x.tid===tid).sort((a,b)=>b.sc-a.sc).slice(0,3);if(!xs.length)return'';
- return `<div class="box"><h3>📊 Datos del momento</h3>${xs.map(insightRow).join('')}</div>`;
+ return `<div class="box"><h3>Datos del momento</h3>${xs.map(insightRow).join('')}</div>`;
 }

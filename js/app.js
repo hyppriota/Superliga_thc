@@ -1,5 +1,5 @@
 /* ===== APP: estado, navegación, acciones del editor y arranque ===== */
-let db={temporadas:[],teams:[],players:[],matches:[],cup:[],cupPlayers:[],camisetas:[],titulos:[]};
+let db={temporadas:[],teams:[],players:[],matches:[],cup:[],cupPlayers:[],camisetas:[],titulos:[],records:[]};
 let edit=false,loaded=false;
 const S={view:'tablas',div:'thc',round:null,team:null,q:'',formDir:'prev',copaView:'lista',bracketSel:null,h2h:null,evOpen:null};
 const VIEWS=['tablas','fixture','copa','jugadores','equipos','disciplina','h2h','buscar','editor'];
@@ -97,12 +97,19 @@ let lastState=null;
 const snapshot=()=>JSON.stringify({teams:db.teams,players:db.players,matches:db.matches,cup:db.cup,cupPlayers:db.cupPlayers});
 function commit(label){
  const prev=lastState;
- applyRules();render();if(edit)Data.save(db);
+ applyRules();render();if(edit){Data.save(db);archiveSoon()}
  announceCup(lastDecided);
  lastDecided=decidedLlaves();
  lastState=snapshot();
  if(edit&&label!==false&&prev)toast(label||'Cambio guardado','info',6000,{label:'Deshacer',fn:()=>undo(prev)});
 }
+/* Archiva los récords de la temporada en la tabla "records" (solo con sesión de editor). */
+let _archT=null;
+function archiveSoon(){clearTimeout(_archT);_archT=setTimeout(async()=>{
+ if(!edit)return;
+ const ch=await Data.archiveRecords(recordRows(),db.records);
+ ch.forEach(r=>{const i=db.records.findIndex(x=>x.id===r.id);if(i>=0)db.records[i]=r;else db.records.push(r)});
+},1500)}
 function undo(prev){
  Object.assign(db,JSON.parse(prev));
  S.evOpen=S.evOpen&&findM(S.evOpen)?S.evOpen:null;
@@ -251,7 +258,7 @@ function importBackup(el){
  r.onload=async()=>{
   let d;try{d=JSON.parse(r.result);if(!d.teams||!d.matches)throw 0}catch(e){return toast('El archivo no tiene el formato esperado (teams, players, matches, cup).','error',6000)}
   if(!await confirmDialog(`Esto reemplaza TODOS los datos en Supabase por los del archivo (${d.teams.length} equipos, ${(d.players||[]).length} jugadores, ${d.matches.length} partidos). ¿Seguir?`,'Reemplazar'))return;
-  d.players=d.players||[];d.cup=d.cup||[];d.cupPlayers=d.cupPlayers||[];d.temporadas=db.temporadas;d.camisetas=db.camisetas;d.titulos=db.titulos;
+  d.players=d.players||[];d.cup=d.cup||[];d.cupPlayers=d.cupPlayers||[];d.temporadas=db.temporadas;d.camisetas=db.camisetas;d.titulos=db.titulos;d.records=db.records;
   db=d;applyRules();lastDecided=decidedLlaves();lastState=snapshot();render();
   await Data.save(db,{allowMass:true});
   if(Data.status!=='error')toast('Datos importados','ok');
@@ -265,6 +272,7 @@ async function toggleEdit(){
   if(!await loginDialog())return;
   edit=true;render();toast('Modo editor activado','ok');
   Data.save(db); // guarda lo que las reglas automáticas hayan completado
+  archiveSoon();
   pendingReview();
  }else{
   if(Data.hasUnsaved()&&!await confirmDialog('Hay cambios que todavía no se guardaron. ¿Salir del modo editor igual?','Salir'))return;
@@ -296,6 +304,7 @@ async function boot(){
  if(!curHash)curHash='#/tablas';
  try{history.replaceState({d:0,y:0},'',curHash)}catch(e){historyOK=false}
  hashToState();
+ if(edit)archiveSoon();
  if(S.view==='buscar'&&S.q)document.getElementById('q').value=S.q;
  render();
  if(edit){Data.save(db);pendingReview()}
