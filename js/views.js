@@ -148,7 +148,7 @@ const V={
    <div class="box"><h3>Forma del equipo<span><button class="chip ${fd==='prev'?'on':''}" onclick="go('equipos',{team:'${t.id}',formDir:'prev'},{replace:true,keepScroll:true})">Anterior</button><button class="chip ${fd==='next'?'on':''}" onclick="go('equipos',{team:'${t.id}',formDir:'next'},{replace:true,keepScroll:true})">Próximamente</button></span></h3><div style="display:flex;gap:6px;overflow-x:auto;padding:10px 12px">${formList.map(fmw).join('')||'<div class="empty">Sin partidos.</div>'}</div></div>
    <div class="box"><h3>${divHeader(t.div)}<span>Tabla</span></h3>${stTable}</div>
   </div>
-  ${teamInsightsBox(t.id)}
+  ${teamInsightsBox(t.id)}${teamRecordsBox(t.id)}
   <div class="box"><h3>Último partido</h3>${lm?`${mrow(lm)}<div class="wn" style="padding:0 12px 10px">Alineación titular: próximamente.</div>`:'<div class="empty">Todavía no jugó.</div>'}</div>
   <div class="box"><h3>Plantel<span>${pl.length} jugador${pl.length===1?'':'es'}</span></h3><div class="rw"><span class="mu">DT</span>${edit?`<input value="${esc(t.dt||'')}" placeholder="DT" onchange="setTF('${t.id}','dt',this.value)">`:`<span>${esc(t.dt||'Por cargar')}</span>`}</div>${edit?`<div class="rw"><span class="mu">Estadio</span><input value="${esc(t.stadium||'')}" placeholder="Estadio" onchange="setTF('${t.id}','stadium',this.value)"></div>`:''}${pl.map(playerRow).join('')||'<div class="empty">Sin jugadores cargados.</div>'}
   <div class="lg">${Object.entries(POSN).map(([k,v])=>`${posChip(k)}${v} `).join('')}</div></div>
@@ -173,6 +173,7 @@ const V={
    +rank(cup,'goals',cl+'Goleadores · Copa THC','⚽','copa')+rank(cup,'mvp',cl+'Ranking MVP · Copa THC','🏅','copa')+rank(cup,'yc',cl+'Más amarillas · Copa THC','🟨','copa')+rank(cup,'rc',cl+'Más rojas · Copa THC','🟥','copa');
  },
 
+ records(){return recordsView()},
  disciplina(){
   const ligaRows=disciplineRows(db.players,false).sort((a,b)=>b.pend-a.pend||(b.cerca?1:0)-(a.cerca?1:0)||b.gen-a.gen);
   const copaRows=disciplineRows(db.cupPlayers||[],true).sort((a,b)=>b.pend-a.pend||b.gen-a.gen);

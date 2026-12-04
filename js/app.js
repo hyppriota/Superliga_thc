@@ -2,7 +2,7 @@
 let db={temporadas:[],teams:[],players:[],matches:[],cup:[],cupPlayers:[],camisetas:[],titulos:[],records:[]};
 let edit=false,loaded=false;
 const S={view:'tablas',div:'thc',round:null,team:null,q:'',formDir:'prev',copaView:'lista',bracketSel:null,h2h:null,evOpen:null};
-const VIEWS=['tablas','fixture','copa','jugadores','equipos','disciplina','h2h','buscar','editor'];
+const VIEWS=['tablas','fixture','copa','jugadores','equipos','records','disciplina','h2h','buscar','editor'];
 const app=document.getElementById('app');
 
 /* ---- Navegación con la URL (#/vista?parametros) ----
@@ -12,6 +12,7 @@ function stateToHash(){
  const p=new URLSearchParams();
  switch(S.view){
   case'tablas':case'jugadores':p.set('div',S.div);break;
+  case'records':p.set('div',S.div);if(S.recYear)p.set('t',S.recYear);break;
   case'fixture':p.set('div',S.div);if(S.round!=null)p.set('round',S.round);break;
   case'copa':if(S.copaView==='bracket')p.set('ver','bracket');if(S.bracketSel)p.set('llave',S.bracketSel);break;
   case'equipos':if(S.team){p.set('team',S.team);if(S.formDir==='next')p.set('forma','next')}break;
@@ -30,6 +31,7 @@ function hashToState(){
  S.copaView=p.get('ver')==='bracket'?'bracket':'lista';
  S.bracketSel=p.get('llave');
  S.team=p.get('team');
+ S.recYear=p.has('t')?+p.get('t'):null;
  S.formDir=p.get('forma')==='next'?'next':'prev';
  S.h2h=p.get('a')&&p.get('b')?{a:p.get('a'),b:p.get('b')}:null;
  if(S.view==='buscar')S.q=p.get('q')||'';
@@ -75,7 +77,7 @@ function onSearch(v){
 function clearSearch(){const q=document.getElementById('q');if(q.value){q.value='';S.q=''}}
 
 /* ---- Render ---- */
-const TABS=[['tablas','Posiciones'],['fixture','Fixture'],['copa','Copa'],['jugadores','Estadísticas'],['equipos','Equipos'],['disciplina','Disciplina']];
+const TABS=[['tablas','Posiciones'],['fixture','Fixture'],['copa','Copa'],['jugadores','Estadísticas'],['equipos','Equipos'],['records','Récords'],['disciplina','Disciplina']];
 function render(){
  if(!loaded)return;
  if(S.view==='editor'&&!edit)S.view='tablas';

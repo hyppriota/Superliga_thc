@@ -311,8 +311,12 @@ function teamRuns(dv){
  const v=db.teams.filter(t=>t.div===dv).map(t=>{
   const ms=fin.filter(m=>m.home===t.id||m.away===t.id);
   const seq=ms.map(m=>m.home===t.id?{f:m.hg,c:m.ag,r:m.round}:{f:m.ag,c:m.hg,r:m.round});
-  const cur={},best={};Object.entries(RUN_F).forEach(([k,f])=>{cur[k]=runEnd(seq,f);best[k]=maxRun(seq,f)});
-  return{tid:t.id,ms,seq,cur,best,last:seq.length?seq[seq.length-1].r:null};
+  const cur={},best={},cut={},prev=seq.slice(0,-1),lx=seq[seq.length-1];
+  Object.entries(RUN_F).forEach(([k,f])=>{cur[k]=runEnd(seq,f);best[k]=maxRun(seq,f);
+   // racha cortada en el último partido: venía de N y este partido la terminó
+   if(lx&&!f(lx)){const n=runEnd(prev,f);if(n)cut[k]=n}});
+  const lm=ms[ms.length-1];
+  return{tid:t.id,ms,seq,cur,best,cut,last:lx?lx.r:null,prevLast:prev.length?prev[prev.length-1].r:null,opp:lm?(lm.home===t.id?lm.away:lm.home):null,lastM:lm};
  });
  _runsCache[dv]={key,v};return v;
 }

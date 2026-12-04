@@ -290,15 +290,15 @@ const REC_TXT={ // [cómo se nombra el récord, si es "bueno"]
  invicto:['la racha invicta más larga',1],victorias:['la racha de victorias más larga',1],valla:['la racha de vallas invictas más larga',1],
  marca:['la racha marcando más larga',1],goleador:['la racha goleadora más larga',1],
  derrotas:['la peor racha de derrotas',0],singanar:['la peor racha sin ganar',0],sinmarcar:['la peor sequía goleadora',0],goleada:['la goleada más amplia',1]};
-function recNote(dv,tipo,cur,tid,pid,hasta){
+function recNote(dv,tipo,cur,tid,pid,hasta,cut){
  const sb=seasonBests(dv)[tipo],h=historicBest(dv,tipo),nm=REC_TXT[tipo][0];
  if(!sb)return null;
  const who=b=>esc(b.player_id?(anyP(b.player_id)?.name||b.nombre||''):(T(b.team_id)?.name||b.nombre||''));
  const span=b=>b.desde===b.hasta?`F${b.hasta}`:`F${b.desde}–F${b.hasta}`;
- if(cur===sb.valor-1&&cur>=3&&tipo!=='goleada')return{txt:`a uno de igualar ${nm} de la temporada (${who(sb)}, ${span(sb)})`,bonus:3};
+ if(!cut&&cur===sb.valor-1&&cur>=3&&tipo!=='goleada')return{txt:`a uno de igualar ${nm} de la temporada (${who(sb)}, ${span(sb)})`,bonus:3};
  if(cur<sb.valor)return null;
  const mine=sb.team_id===tid&&(sb.player_id||null)===(pid||null)&&sb.hasta===hasta;
- if(h&&cur>h.valor)return{txt:`récord histórico: ${nm} en la historia de la ${DIVS[dv]}`,bonus:12};
+ if(h&&cur>h.valor)return{txt:`${nm} en la historia de la ${DIVS[dv]}`,bonus:12};
  if(h&&cur===h.valor)return{txt:`iguala el récord histórico de la ${DIVS[dv]} (${esc(h.nombre||tn(h.team_id))}, ${h.temporada})`,bonus:9};
  return mine?{txt:`${nm} de la temporada`,bonus:5}:{txt:`iguala ${nm} de la temporada (${who(sb)}, ${span(sb)})`,bonus:4};
 }
@@ -306,7 +306,20 @@ function insights(dv){
  const out=[],B=x=>`<b>${x}</b>`,tl=id=>`<a href="#/equipos?team=${id}">${tn(id)}</a>`;
  const add=(tid,sc,tone,kind,txt,note)=>out.push({tid,sc:sc+(note?note.bonus:0),tone,kind,txt:txt+(note?`: <span class="insr">${note.txt}</span>`:'')});
  const R=teamRuns(dv);if(!R.length)return out;
- R.forEach(({tid,cur,seq,ms,last})=>{
+ const fin=db.matches.filter(m=>m.div===dv&&m.status==='fin');if(!fin.length)return out;
+ const lr=Math.max(...fin.map(m=>m.round));
+ R.forEach(({tid,cur,cut,seq,ms,last,prevLast,opp})=>{
+  // Rachas cortadas en la última fecha jugada
+  if(last===lr&&opp){const cn=(k,v)=>recNote(dv,k,v,tid,null,prevLast,true);
+   const gk=db.players.filter(p=>p.team===tid&&p.position==='POR'),gkn=gk.length===1?` (${B(esc(gk[0].name))})`:'';
+   if(cut.invicto>=6)add(opp,cut.invicto*1.8,'neu','cut',`${tl(opp)} cortó la racha de ${B(cut.invicto+' partidos sin perder')} de ${tl(tid)}`,cn('invicto',cut.invicto));
+   else if(cut.victorias>=4)add(opp,cut.victorias*2.2,'neu','cut',`${tl(opp)} frenó la racha de ${B(cut.victorias+' victorias seguidas')} de ${tl(tid)}`,cn('victorias',cut.victorias));
+   if(cut.valla>=4)add(tid,cut.valla*1.8,'neu','cut',`${tl(tid)}${gkn} recibió su primer gol tras ${B(cut.valla+' partidos con la valla invicta')}`,cn('valla',cut.valla));
+   if(cut.marca>=7)add(tid,cut.marca*1.3,'neu','cut',`${tl(tid)} se quedó sin marcar tras ${B(cut.marca+' partidos seguidos anotando')}`,cn('marca',cut.marca));
+   if(cut.singanar>=6)add(tid,cut.singanar*1.6,'up','cut',`${tl(tid)} volvió a ganar después de ${B(cut.singanar+' partidos')}`,cn('singanar',cut.singanar));
+   else if(cut.derrotas>=4)add(tid,cut.derrotas*2,'up','cut',`${tl(tid)} cortó una racha de ${B(cut.derrotas+' derrotas seguidas')}`,cn('derrotas',cut.derrotas));
+   if(cut.sinmarcar>=4)add(tid,cut.sinmarcar*1.8,'up','cut',`${tl(tid)} volvió a marcar después de ${B(cut.sinmarcar+' partidos')}`,cn('sinmarcar',cut.sinmarcar));
+  }
   if(seq.length<3)return;
   const{victorias:gana,invicto:inv,derrotas:pierde,singanar:sing,valla,sinmarcar:sinm,marca}=cur;
   const gf5=seq.slice(-5).reduce((s,x)=>s+x.f,0),note=(k,v)=>recNote(dv,k,v,tid,null,last);
@@ -333,7 +346,7 @@ function insights(dv){
   });
  });
  // La fecha más reciente: goleada
- const fin=db.matches.filter(m=>m.div===dv&&m.status==='fin'),lr=Math.max(...fin.map(m=>m.round)),rm=fin.filter(m=>m.round===lr);
+ const rm=fin.filter(m=>m.round===lr);
  const gol=rm.slice().sort((a,b)=>Math.abs(b.hg-b.ag)-Math.abs(a.hg-a.ag)||(b.hg+b.ag)-(a.hg+a.ag))[0];
  if(gol&&Math.abs(gol.hg-gol.ag)>=3){const w=gol.hg>gol.ag?gol.home:gol.away,mg=Math.abs(gol.hg-gol.ag);
   add(w,mg*2.2,'neu','goleada',`Goleada de la Fecha ${lr}: ${tl(gol.home)} ${B(gol.hg+'-'+gol.ag)} ${tl(gol.away)}`,recNote(dv,'goleada',mg,w,null,lr))}
@@ -362,4 +375,40 @@ function teamInsightsBox(tid){
  const t=T(tid);if(!t)return'';
  const xs=insights(t.div).filter(x=>x.tid===tid).sort((a,b)=>b.sc-a.sc).slice(0,3);if(!xs.length)return'';
  return `<div class="box"><h3>Datos del momento</h3>${xs.map(insightRow).join('')}</div>`;
+}
+
+/* ---- Récords: perfil del equipo y página propia ----
+   La temporada actual se calcula en vivo; las anteriores salen del archivo (tabla "records"). */
+const REC_ORD=['invicto','victorias','valla','marca','goleador','goleada','derrotas','singanar','sinmarcar'];
+const REC_LBL={invicto:'Racha invicta más larga',victorias:'Más victorias seguidas',valla:'Más vallas invictas seguidas',marca:'Más partidos seguidos marcando',
+ goleador:'Más partidos seguidos con gol (jugador)',goleada:'Goleada más amplia',derrotas:'Más derrotas seguidas',singanar:'Más partidos sin ganar',sinmarcar:'Más partidos sin marcar'};
+const recGood=k=>!!REC_TXT[k][1];
+const recSpan=r=>r.desde==null?'':(r.desde===r.hasta?`Fecha ${r.hasta}`:`Fechas ${r.desde}–${r.hasta}`);
+const recVal=r=>r.tipo==='goleada'?esc(((r.detalle||'').match(/\d+-\d+/)||['+'+r.valor])[0]):r.tipo==='victorias'?`${r.valor} victorias`:r.tipo==='derrotas'?`${r.valor} derrotas`:`${r.valor} partido${r.valor===1?'':'s'}`;
+const recRival=r=>{const m=(r.detalle||'').match(/^(.*?)\s\d+-\d+\s(.*)$/);if(!m)return'';const tn0=T(r.team_id)?.name||r.nombre;return` <span class="mu">vs ${esc(m[1]===tn0?m[2]:m[1])}</span>`};
+const recWho=r=>r.tipo==='goleada'?`<a href="#/equipos?team=${r.team_id}">${tn(r.team_id)}</a>${recRival(r)}`:r.player_id?`<b>${esc(anyP(r.player_id)?.name||r.nombre||'')}</b> <span class="mu">(${tn(r.team_id)})</span>`:`<a href="#/equipos?team=${r.team_id}">${T(r.team_id)?tn(r.team_id):esc(r.nombre||'')}</a>`;
+/* Todos los récords: temporadas archivadas + la actual en vivo (reemplaza a la archivada de este año). */
+function allRecords(){
+ const y=curYear(),live=[];
+ Object.keys(DIVS).forEach(dv=>Object.values(seasonBests(dv)).forEach(b=>live.push({...b,div:dv,temporada:y,nombre:b.nombre||T(b.team_id)?.name})));
+ return[...(db.records||[]).filter(r=>r.temporada!==y),...live];
+}
+function teamRecordsBox(tid){
+ const t=T(tid);if(!t)return'';
+ const rs=allRecords().filter(r=>r.team_id===tid).sort((a,b)=>b.temporada-a.temporada||REC_ORD.indexOf(a.tipo)-REC_ORD.indexOf(b.tipo));
+ if(!rs.length)return'';
+ return `<div class="box"><h3>Récords<span><a href="#/records?div=${t.div}">Ver todos</a></span></h3>${rs.map(r=>`<div class="ins ${recGood(r.tipo)?'up':'down'}"><span class="inst">${REC_LBL[r.tipo]} de la ${DIVS[r.div]} ${r.temporada}: <b>${recVal(r)}</b>${r.player_id?` · ${esc(anyP(r.player_id)?.name||r.nombre||'')}`:''} <span class="mu">${recSpan(r)}</span></span></div>`).join('')}</div>`;
+}
+function recordsView(){
+ const dv=S.div,y=curYear(),all=allRecords().filter(r=>r.div===dv);
+ const years=[...new Set(all.map(r=>r.temporada))].sort((a,b)=>b-a);
+ const sy=years.includes(S.recYear)?S.recYear:years[0];
+ const hist={};all.forEach(r=>{const h=hist[r.tipo];if(!h||r.valor>h.valor||(r.valor===h.valor&&r.temporada<h.temporada))hist[r.tipo]=r});
+ const row=(r,showY)=>`<div class="rec ${recGood(r.tipo)?'up':'down'}"><div class="recl">${REC_LBL[r.tipo]}</div><div class="recb"><span class="recw">${crest(r.team_id)}<span>${recWho(r)}</span></span><span class="recv"><b>${recVal(r)}</b><span class="mu">${showY?r.temporada+' · ':''}${recSpan(r)}</span></span></div></div>`;
+ const table=(list,showY)=>REC_ORD.map(k=>list.find(r=>r.tipo===k)).filter(Boolean).map(r=>row(r,showY)).join('');
+ const seasonList=all.filter(r=>r.temporada===sy);
+ return seg()+`<div class="box"><h3>Récords históricos<span>${DIVS[dv]} · ${years.length} temporada${years.length===1?'':'s'} archivada${years.length===1?'':'s'}</span></h3>${table(REC_ORD.map(k=>hist[k]).filter(Boolean),true)}
+  <div class="lg">La mejor (o peor) marca de todas las temporadas cargadas. Las rachas cuentan solo partidos de liga. En empate se queda quien la logró primero.</div></div>
+  <div class="box"><h3>Temporada ${sy}${sy===y?' (en curso)':''}<span>${years.length>1?years.map(x=>`<button class="chip ${x===sy?'on':''}" onclick="go('records',{recYear:${x}})">${x}</button>`).join(''):''}</span></h3>${table(seasonList,false)}
+  ${sy===y?'<div class="lg">Se actualiza con cada resultado.</div>':''}</div>`;
 }
