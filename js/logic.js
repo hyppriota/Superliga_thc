@@ -1,5 +1,6 @@
 /* ===== LÓGICA DE LA LIGA (sin HTML) ===== */
 const DIVS={thc:'SuperLiga THC',sl2:'SuperLiga 2'};
+const RELEG={thc:3,sl2:2}; // descensos por división (THC → SuperLiga 2; SL2 → Ligas Regionales)
 const STORAGE_PUBLIC=SB_URL+'/storage/v1/object/public/team-logos';
 const DLOGO={thc:STORAGE_PUBLIC+'/div-thc.webp',sl2:STORAGE_PUBLIC+'/div-sl2.webp'};
 const SEEDS=['Valle Alegre','Vxhoco'];
@@ -264,7 +265,7 @@ function clinches(dv){
   const cantCatch=others.filter(o=>o.pts>max(r)).length; // rivales que ya no puede alcanzar
   if(canReach===0)res[r.id].push('champ');
   if(dv==='sl2'&&canReach<=2)res[r.id].push('promo');    // SuperLiga 2: top 3 asciende
-  if(cantCatch>=n-3)res[r.id].push('releg');             // queda entre los 3 últimos sí o sí
+  if(cantCatch>=n-RELEG[dv])res[r.id].push('releg');     // queda en zona de descenso sí o sí
  });
  return res;
 }

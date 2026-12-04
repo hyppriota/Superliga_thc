@@ -4,7 +4,7 @@ const TOP_MAX=15;
 const V={
  tablas(){
   const ms=db.matches.filter(m=>m.div===S.div);
-  const t=standings(S.div),n=t.length,z=i=>i===0?'z0':(S.div==='thc'?(i>=n-3?'z3':''):(i<3?'z2':(i>=n-3?'z3':'')));
+  const t=standings(S.div),n=t.length,rl=RELEG[S.div],z=i=>i===0?'z0':(S.div==='thc'?(i>=n-rl?'z3':''):(i<3?'z2':(i>=n-rl?'z3':'')));
   const cl=clinches(S.div);
   const champ=Object.values(cl).some(x=>x.includes('champ'));
   const rounds=[...new Set(ms.map(m=>m.round))].sort((a,b)=>a-b);
@@ -16,7 +16,7 @@ const V={
   const resumen=curMs.length?`<div class="box"><h3>${divHeader(S.div)}<span>Fecha ${curR}</span></h3>${curMs.map(mrow).join('')}</div>`:'';
   return seg()+resumen+`<div class="box"><h3>${divHeader(S.div)}<span>Posiciones</span></h3><div style="overflow-x:auto"><table class="postab"><tr><th>#</th><th style="text-align:left">Equipo</th><th>PTS</th><th title="Partidos jugados">PJ</th><th title="Ganados">G</th><th title="Empatados">E</th><th title="Perdidos">P</th><th title="Goles a favor : en contra">GF:GC</th><th title="Diferencia de gol" style="border-left:1px solid var(--ln)">+/-</th><th style="border-left:1px solid var(--ln)">Forma</th><th>Próximo</th></tr>`+
    t.map((r,i)=>{const dg=r.gf-r.gc;return`<tr class="${z(i)}"><td><span class="pos">${i+1}</span>${mv(r.id,i)}</td><td class="n"><a href="#/equipos?team=${r.id}">${crest(r.id)}${tn(r.id)}</a>${clinchTag(cl[r.id]||[])}</td><td><span class="ptsb">${r.pts}</span></td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td class="mu">${r.gf}:${r.gc}</td><td style="border-left:1px solid var(--ln)">${dg>0?'+'+dg:dg}</td><td style="border-left:1px solid var(--ln)"><div class="frm">${formGuide(r.id,S.div)}</div></td><td>${nextOpp(r.id,S.div)}</td></tr>`}).join('')+
-   `</table></div><div class="lg"><i style="background:var(--gd)"></i>${champ?'Campeón':'Líder'}${S.div==='thc'?'<i style="background:var(--lv)"></i>Descenso a SuperLiga 2 (3)':'<i style="background:var(--bl)"></i>Ascenso a SuperLiga THC (3)<i style="background:var(--lv)"></i>Descenso a Ligas Regionales (3)'} · Las etiquetas Campeón, Ascendido y Descendido aparecen cuando ya es matemáticamente seguro · ▲▼ posición vs. la fecha anterior · Forma: de más antiguo (izq.) a más reciente (der.), luego el próximo rival</div></div>
+   `</table></div><div class="lg"><i style="background:var(--gd)"></i>${champ?'Campeón':'Líder'}${S.div==='thc'?'<i style="background:var(--lv)"></i>Descenso a SuperLiga 2 ('+RELEG.thc+')':'<i style="background:var(--bl)"></i>Ascenso a SuperLiga THC (3)<i style="background:var(--lv)"></i>Descenso a Ligas Regionales ('+RELEG.sl2+')'} · Las etiquetas Campeón, Ascendido y Descendido aparecen cuando ya es matemáticamente seguro · ▲▼ posición vs. la fecha anterior · Forma: de más antiguo (izq.) a más reciente (der.), luego el próximo rival</div></div>
    <div class="box"><h3>Fixture</h3><div class="f">${rounds.map(r=>`<button onclick="go('fixture',{round:${r}})">Fecha ${r}</button>`).join('')}</div></div>`;
  },
 
