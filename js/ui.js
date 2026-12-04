@@ -9,6 +9,13 @@ const POSL={POR:'GK',DEF:'DEF',MED:'MED',DEL:'DEL'};
 const posChip=pos=>pos?`<span class="pchip" style="background:${POSC[pos]}" title="${POSN[pos]}">${POSL[pos]}</span>`:'';
 
 /* Escudo: imagen de Supabase Storage; si falla o no hay, círculo con iniciales. */
+/* Escudo de un equipo que ya no está en la liga (solo queda su nombre en el archivo). */
+function crestByName(name){
+ if(!name)return'<span class="cr">?</span>';
+ const init=name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+ let hue=0;for(const c of name)hue+=c.charCodeAt(0);hue%=360;
+ return `<span class="cr" style="background:hsl(${hue},20%,50%)">${esc(init)}</span>`;
+}
 function crestFallback(id){
  const t=T(id);if(!t)return'<span class="cr">?</span>';
  const init=t.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
@@ -386,7 +393,7 @@ const recGood=k=>!!REC_TXT[k][1];
 const recSpan=r=>r.desde==null?'':(r.desde===r.hasta?`Fecha ${r.hasta}`:`Fechas ${r.desde}–${r.hasta}`);
 const recVal=r=>r.tipo==='goleada'?esc(((r.detalle||'').match(/\d+-\d+/)||['+'+r.valor])[0]):r.tipo==='victorias'?`${r.valor} victorias`:r.tipo==='derrotas'?`${r.valor} derrotas`:`${r.valor} partido${r.valor===1?'':'s'}`;
 const recRival=r=>{const m=(r.detalle||'').match(/^(.*?)\s\d+-\d+\s(.*)$/);if(!m)return'';const tn0=T(r.team_id)?.name||r.nombre;return` <span class="mu">vs ${esc(m[1]===tn0?m[2]:m[1])}</span>`};
-const recWho=r=>r.tipo==='goleada'?`<a href="#/equipos?team=${r.team_id}">${tn(r.team_id)}</a>${recRival(r)}`:r.player_id?`<b>${esc(anyP(r.player_id)?.name||r.nombre||'')}</b> <span class="mu">(${tn(r.team_id)})</span>`:`<a href="#/equipos?team=${r.team_id}">${T(r.team_id)?tn(r.team_id):esc(r.nombre||'')}</a>`;
+const recWho=r=>r.tipo==='goleada'?`<a href="#/equipos?team=${r.team_id}">${tn(r.team_id)}</a>${recRival(r)}`:r.player_id?`<b>${esc(anyP(r.player_id)?.name||r.nombre||'')}</b> <span class="mu">(${tn(r.team_id)})</span>`:T(r.team_id)?`<a href="#/equipos?team=${r.team_id}">${tn(r.team_id)}</a>`:`<span>${esc(r.nombre||'')}</span> <span class="mu">(ya no compite)</span>`;
 /* Todos los récords: temporadas archivadas + la actual en vivo (reemplaza a la archivada de este año). */
 function allRecords(){
  const y=curYear(),live=[];
@@ -404,7 +411,7 @@ function recordsView(){
  const years=[...new Set(all.map(r=>r.temporada))].sort((a,b)=>b-a);
  const sy=years.includes(S.recYear)?S.recYear:years[0];
  const hist={};all.forEach(r=>{const h=hist[r.tipo];if(!h||r.valor>h.valor||(r.valor===h.valor&&r.temporada<h.temporada))hist[r.tipo]=r});
- const row=(r,showY)=>`<div class="rec ${recGood(r.tipo)?'up':'down'}"><div class="recl">${REC_LBL[r.tipo]}</div><div class="recb"><span class="recw">${crest(r.team_id)}<span>${recWho(r)}</span></span><span class="recv"><b>${recVal(r)}</b><span class="mu">${showY?r.temporada+' · ':''}${recSpan(r)}</span></span></div></div>`;
+ const row=(r,showY)=>`<div class="rec ${recGood(r.tipo)?'up':'down'}"><div class="recl">${REC_LBL[r.tipo]}</div><div class="recb"><span class="recw">${T(r.team_id)?crest(r.team_id):crestByName(r.nombre)}<span>${recWho(r)}</span></span><span class="recv"><b>${recVal(r)}</b><span class="mu">${showY?r.temporada+' · ':''}${recSpan(r)}</span></span></div></div>`;
  const table=(list,showY)=>REC_ORD.map(k=>list.find(r=>r.tipo===k)).filter(Boolean).map(r=>row(r,showY)).join('');
  const seasonList=all.filter(r=>r.temporada===sy);
  return seg()+`<div class="box"><h3>Récords históricos<span>${DIVS[dv]} · ${years.length} temporada${years.length===1?'':'s'} archivada${years.length===1?'':'s'}</span></h3>${table(REC_ORD.map(k=>hist[k]).filter(Boolean),true)}
