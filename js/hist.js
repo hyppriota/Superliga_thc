@@ -46,7 +46,7 @@ function histTabla(dv,y){
   (hasM?`<div class="box"><h3>Resultados ${y}</h3><div class="f">${[...new Set(HIST.partidos.filter(m=>m.div===dv&&m.temporada===y).map(m=>m.fecha))].sort((a,b)=>a-b).map(r=>`<button onclick="go('fixture',{round:${r}})">Fecha ${r}</button>`).join('')}</div></div>`:'');
 }
 
-const hrow=(h,hid,gl,gv,v,vid,lab)=>`<div class="m fin"><span class="st">${esc(lab)}</span>${hteamR(hid,h)}<span class="sc" ${T(hid)&&T(vid)?`style="cursor:pointer" title="Historial entre estos equipos" onclick="goH2H('${hid}','${vid}')"`:''}>${gl} - ${gv}</span>${hteam(vid,v)}</div>`;
+const hrow=(h,hid,gl,gv,v,vid,lab)=>`<div class="m fin"><span class="st">${esc(lab)}</span>${hteamR(hid,h)}<span class="sc" ${T(hid)&&T(vid)?`style="cursor:pointer" title="Historial entre estos equipos" onclick="goH2H('${hid}','${vid}')"`:''}>${gl} - ${gv}</span>${hteam(vid,v)}</div>${T(hid)?.stadium?`<div class="ven">🏟 ${esc(T(hid).stadium)}</div>`:''}`;
 /* Eventos de temporadas pasadas (donde existan): goles por lado, y abajo MVP y tarjetas. */
 function hev(m){
  const g=t=>t?t.split(/,\s*/).map(x=>x==='Autogol'?'<span class="og">⚽ Autogol</span>':`<span>⚽ ${esc(x)}</span>`).join(', '):'';

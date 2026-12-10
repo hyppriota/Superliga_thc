@@ -118,7 +118,7 @@ const V={
   let wa=0,wb=0,e=0,ga=0,gb=0;all.forEach(m=>{const x=m.home===a?m.hg:m.ag,y=m.home===b?m.hg:m.ag;ga+=x;gb+=y;if(x>y)wa++;else if(y>x)wb++;else e++});
   const nL=all.filter(m=>!m.cup).length,nC=all.length-nL;
   const yrs=[...new Set(all.map(m=>m.year))];
-  const row=m=>`<div class="h2hrow"><span>${crest(m.home)}${tn(m.home)}</span><b>${m.hg} - ${m.ag}</b><span class="r">${tn(m.away)}${crest(m.away)}</span></div>${m.ev||''}<div class="ven" style="text-align:left;padding:0 12px 8px"><span class="badge">${esc(m.comp)} ${m.year??''}</span> ${esc(m.tag)}</div>`;
+  const row=m=>`<div class="h2hrow"><span>${crest(m.home)}${tn(m.home)}</span><b>${m.hg} - ${m.ag}</b><span class="r">${tn(m.away)}${crest(m.away)}</span></div>${m.ev||''}<div class="ven" style="text-align:left;padding:0 12px 8px"><span class="badge">${esc(m.comp)} ${m.year??''}</span> ${esc(m.tag)} · 🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>`;
   let lastY=null;
   const list=all.map(m=>{const h=m.year!==lastY?`<div class="leg">Temporada ${m.year??''}</div>`:'';lastY=m.year;return h+row(m)}).join('');
   return `<div class="seg"><button onclick="goBack()">← Volver</button></div>
