@@ -47,6 +47,14 @@ function histTabla(dv,y){
 }
 
 const hrow=(h,hid,gl,gv,v,vid,lab)=>`<div class="m fin"><span class="st">${esc(lab)}</span>${hteamR(hid,h)}<span class="sc" ${T(hid)&&T(vid)?`style="cursor:pointer" title="Historial entre estos equipos" onclick="goH2H('${hid}','${vid}')"`:''}>${gl} - ${gv}</span>${hteam(vid,v)}</div>`;
+/* Eventos de temporadas pasadas (donde existan): goles por lado, y abajo MVP y tarjetas. */
+function hev(m){
+ const g=t=>t?t.split(/,\s*/).map(x=>x==='Autogol'?'<span class="og">⚽ Autogol</span>':`<span>⚽ ${esc(x)}</span>`).join(', '):'';
+ const gl=g(m.goles_local),gv=g(m.goles_visita);
+ const ex=[m.mvp&&`🏅 ${esc(m.mvp)}`,m.amarillas&&`🟨 ${esc(m.amarillas)}`,m.rojas&&`🟥 ${esc(m.rojas)}`].filter(Boolean).join(' · ');
+ if(!gl&&!gv&&!ex)return'';
+ return `<div class="evr">${gl||gv?`<span>${gl}</span><span class="r">${gv}</span>`:''}${ex?`<span class="evx">${ex}</span>`:''}</div>`;
+}
 function histFixture(dv,y){
  if(!HIST.loaded)return histLoading();
  const ms=HIST.partidos.filter(m=>m.div===dv&&m.temporada===y);
@@ -55,7 +63,7 @@ function histFixture(dv,y){
  if(S.round==null||!rounds.includes(S.round))S.round=rounds[rounds.length-1];
  const list=ms.filter(m=>m.fecha===S.round).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
  return `<div class="seg">${rounds.map(r=>`<button class="${r===S.round?'on':''}" onclick="go('fixture',{round:${r}})">Fecha ${r}</button>`).join('')}</div>`+
-  `<div class="box"><h3>${divHeader(dv)} ${y}<span>Fecha ${S.round} de ${rounds.length}</span></h3>${list.map(m=>hrow(m.local,m.local_id,m.gl,m.gv,m.visita,m.visita_id,'Final')).join('')}</div>`;
+  `<div class="box"><h3>${divHeader(dv)} ${y}<span>Fecha ${S.round} de ${rounds.length}</span></h3>${list.map(m=>hrow(m.local,m.local_id,m.gl,m.gv,m.visita,m.visita_id,'Final')+hev(m)).join('')}</div>`;
 }
 
 function histJugadores(dv,y){
