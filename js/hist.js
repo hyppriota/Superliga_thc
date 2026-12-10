@@ -2,11 +2,11 @@
    Las ediciones anteriores viven en tablas aparte de Supabase (hist_tabla, hist_partidos,
    hist_jugadores, hist_copa) y se cargan solo la primera vez que alguien elige una temporada
    pasada. Si de una temporada solo se conserva el campeón (tabla "titulos"), se muestra eso. */
-const HIST={loaded:false,loading:false,tabla:[],partidos:[],jug:[],copa:[]};
+const HIST={loaded:false,loading:false,tabla:[],partidos:[],jug:[],copa:[],mov:[]};
 async function loadHist(){
  if(HIST.loaded||HIST.loading)return;HIST.loading=true;
  const all=async t=>{let out=[];for(let i=0;;i+=1000){const{data,error}=await sb.from(t).select('*').range(i,i+999);if(error||!data)break;out=out.concat(data);if(data.length<1000)break}return out};
- try{[HIST.tabla,HIST.partidos,HIST.jug,HIST.copa]=await Promise.all(['hist_tabla','hist_partidos','hist_jugadores','hist_copa'].map(all))}catch(e){console.warn('hist',e)}
+ try{[HIST.tabla,HIST.partidos,HIST.jug,HIST.copa,HIST.mov]=await Promise.all(['hist_tabla','hist_partidos','hist_jugadores','hist_copa','movimientos'].map(all))}catch(e){console.warn('hist',e)}
  HIST.loaded=true;HIST.loading=false;render();
 }
 const COMP_TIT={thc:'Campeón SuperLiga THC',sl2:'Campeón SuperLiga 2',copa:'Campeón Copa THC'};

@@ -22,6 +22,8 @@ function teamTrajectory(tid){
  if(yr!=null){const cur=(db.cup||[]).filter(m=>m.home===tid||m.away===tid).map(m=>m.fase);if(cur.length)cf[yr]=cur}
  Object.entries(cf).forEach(([y,f])=>{const e=at(+y);e.copa=copaReach(f,e.titles.some(x=>/Copa/.test(x)))});
  Object.values(Y).forEach(e=>{if(!e.copa&&e.titles.some(x=>/Copa/.test(x)))e.copa={txt:'Campeón',k:'gold'}});
+ // ascensos desde (o descensos a) las ligas regionales: tabla "movimientos"
+ (HIST.mov||[]).filter(x=>x.team_id===tid).forEach(x=>at(x.temporada).reg={tipo:x.tipo,detalle:x.detalle});
  // ascensos y descensos: la liga del año siguiente
  const L=Object.values(Y).sort((a,b)=>a.y-b.y);
  L.forEach(e=>{const n=Y[e.y+1];if(e.liga&&n?.liga&&!e.liga.only&&!n.liga.only&&n.liga.div!==e.liga.div)e.move=n.liga.div==='thc'?'up':'down'});
@@ -29,14 +31,17 @@ function teamTrajectory(tid){
 }
 function teamTrajectoryBox(tid){
  if(!HIST.loaded){loadHist();return''}
- const L=teamTrajectory(tid).filter(e=>e.liga||e.copa);if(L.length<2&&!L.some(e=>e.titles.length))return'';
+ const L=teamTrajectory(tid).filter(e=>e.liga||e.copa||e.reg);if(L.length<2&&!L.some(e=>e.titles.length||e.reg))return'';
  const ligaTxt=e=>{const l=e.liga;if(!l)return'';
   const champ=e.titles.some(x=>x===COMP_TIT[l.div]);
   const tag=l.cur?(champ?'Campeón':'En curso'):champ?'Campeón':e.move==='up'?'Ascenso':e.move==='down'?'Descenso':'';
   return `<div><b>${DIVS[l.div]}</b> · ${l.only?'Campeón':l.pos+'º'}${tag&&!l.only?` <span class="tjt ${champ?'gold':e.move||''}">${tag}</span>`:''}</div>`};
  const copaTxt=e=>e.copa?`<div><b>Copa THC</b> · ${e.copa.txt}${e.copa.k==='gold'?' <span class="tjt gold">Campeón</span>':''}</div>`.replace(' · Campeón <span','<span'):'';
- const dot=e=>e.titles.length?'gold':e.liga?.cur?'cur':e.move==='up'?'up':e.move==='down'?'down':'';
- const rows=L.map(e=>`<div class="tj ${dot(e)}"><div class="ty">${e.y}</div><div class="td">${ligaTxt(e)}${copaTxt(e)}</div></div>`).join('');
+ const regTxt=e=>!e.reg?'':e.reg.tipo==='ascenso_regional'
+  ?`<div class="mu" style="font-size:12px"><span class="tjt up" style="margin:0 4px 0 0">Ascenso</span>Subió desde la liga regional${e.reg.detalle?' de '+esc(e.reg.detalle):''} · primer año en SuperLiga 2</div>`
+  :`<div class="mu" style="font-size:12px"><span class="tjt down" style="margin:0 4px 0 0">Descenso</span>Bajó a la liga regional${e.reg.detalle?' de '+esc(e.reg.detalle):''}</div>`;
+ const dot=e=>e.titles.length?'gold':e.liga?.cur?'cur':(e.move==='up'||e.reg?.tipo==='ascenso_regional')?'up':(e.move==='down'||e.reg?.tipo==='descenso_regional')?'down':'';
+ const rows=L.map(e=>`<div class="tj ${dot(e)}"><div class="ty">${e.y}</div><div class="td">${ligaTxt(e)}${regTxt(e)}${copaTxt(e)}</div></div>`).join('');
  return `<div class="box"><h3>Trayectoria<span>${L.length} temporada${L.length===1?'':'s'} registrada${L.length===1?'':'s'}</span></h3><div class="tjw">${rows}</div><div class="lg">Liga y Copa THC por temporada. Ascensos, descensos y títulos se marcan solos.</div></div>`;
 }
 
