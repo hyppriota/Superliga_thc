@@ -73,7 +73,7 @@ function partidoView(){
  }
  // Qué está en juego (liga, por jugar)
  if(!m.cup&&!fin&&st.length){
-  const n=st.length,R=RELEG[m.div]||0,UP=m.div==='sl2'?2:0,cl=clinches(m.div),out=[];
+  const n=st.length,R=RELEG[m.div]||0,UP=m.div==='sl2'?3:0,cl=clinches(m.div),out=[];
   [a,b].forEach(id=>{const p=pos(id),P=pts(id),tags=cl[id]||[];
    if(tags.includes('champ'))out.push(`<b>${tn(id)}</b> ya es campeón.`);
    else if(p===1)out.push(`<b>${tn(id)}</b> es líder, ${P-st[1].pts>0?`con ${P-st[1].pts} punto${P-st[1].pts===1?'':'s'} de ventaja`:'igualado con el segundo'}.`);
