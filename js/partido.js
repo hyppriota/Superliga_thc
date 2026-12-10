@@ -34,12 +34,12 @@ function teamTrajectoryBox(tid){
  const L=teamTrajectory(tid).filter(e=>e.liga||e.copa||e.reg);if(L.length<2&&!L.some(e=>e.titles.length||e.reg))return'';
  const ligaTxt=e=>{const l=e.liga;if(!l)return'';
   const champ=e.titles.some(x=>x===COMP_TIT[l.div]);
-  const tag=l.cur?(champ?'Campeón':'En curso'):champ?'Campeón':e.move==='up'?'Ascenso':e.move==='down'?'Descenso':'';
-  return `<div><b>${DIVS[l.div]}</b> · ${l.only?'Campeón':l.pos+'º'}${tag&&!l.only?` <span class="tjt ${champ?'gold':e.move||''}">${tag}</span>`:''}</div>`};
+  const tag=l.cur?(champ?'Campeón':'En curso'):champ?'Campeón':e.move==='up'?'Ascenso':(e.move==='down'||e.reg?.tipo==='descenso_regional')?'Descenso':'';
+  return `<div><b>${DIVS[l.div]}</b> · ${l.only?'Campeón':l.pos+'º'}${tag&&!l.only?` <span class="tjt ${champ?'gold':tag==='Descenso'?'down':e.move||''}">${tag}</span>`:''}</div>`};
  const copaTxt=e=>e.copa?`<div><b>Copa THC</b> · ${e.copa.txt}${e.copa.k==='gold'?' <span class="tjt gold">Campeón</span>':''}</div>`.replace(' · Campeón <span','<span'):'';
  const regTxt=e=>!e.reg?'':e.reg.tipo==='ascenso_regional'
-  ?`<div class="mu" style="font-size:12px"><span class="tjt up" style="margin:0 4px 0 0">Ascenso</span>Subió desde la liga regional${e.reg.detalle?' de '+esc(e.reg.detalle):''} · primer año en SuperLiga 2</div>`
-  :`<div class="mu" style="font-size:12px"><span class="tjt down" style="margin:0 4px 0 0">Descenso</span>Bajó a la liga regional${e.reg.detalle?' de '+esc(e.reg.detalle):''}</div>`;
+  ?`<div><b>Liga regional</b>${e.reg.detalle?' · '+esc(e.reg.detalle):''} <span class="tjt up">Ascenso a SuperLiga 2</span></div>`
+  :`<div class="mu" style="font-size:12px">Bajó a la liga regional${e.reg.detalle?' de '+esc(e.reg.detalle):''}</div>`;
  const dot=e=>e.titles.length?'gold':e.liga?.cur?'cur':(e.move==='up'||e.reg?.tipo==='ascenso_regional')?'up':(e.move==='down'||e.reg?.tipo==='descenso_regional')?'down':'';
  const rows=L.map(e=>`<div class="tj ${dot(e)}"><div class="ty">${e.y}</div><div class="td">${ligaTxt(e)}${regTxt(e)}${copaTxt(e)}</div></div>`).join('');
  return `<div class="box"><h3>Trayectoria<span>${L.length} temporada${L.length===1?'':'s'} registrada${L.length===1?'':'s'}</span></h3><div class="tjw">${rows}</div><div class="lg">Liga y Copa THC por temporada. Ascensos, descensos y títulos se marcan solos.</div></div>`;
