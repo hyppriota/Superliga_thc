@@ -83,7 +83,7 @@ function evEditor(m){
 
 function mrow(m){
  const st=m.status,lab=st==='fin'?'Final':st==='vivo'?'En juego':(m.time||'—');
- let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Historial entre estos equipos" onclick="goH2H('${m.home}','${m.away}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}`;
+ let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Historial entre estos equipos" onclick="goH2H('${m.home}','${m.away}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':h2hLine(m)}`;
  if(edit){
   const opts=sel=>'<option value="">Por definir</option>'+db.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   h+=(m.status==='vivo'?suspLine(m):'')+`<div class="ed">
@@ -359,6 +359,9 @@ function insights(dv){
  const gol=rm.slice().sort((a,b)=>Math.abs(b.hg-b.ag)-Math.abs(a.hg-a.ag)||(b.hg+b.ag)-(a.hg+a.ag))[0];
  if(gol&&Math.abs(gol.hg-gol.ag)>=3){const w=gol.hg>gol.ag?gol.home:gol.away,mg=Math.abs(gol.hg-gol.ag);
   add(w,mg*2.2,'neu','goleada',`Goleada de la Fecha ${lr}: ${tl(gol.home)} ${B(gol.hg+'-'+gol.ag)} ${tl(gol.away)}`,recNote(dv,'goleada',mg,w,null,lr))}
+ // Cara a cara de la próxima fecha: nunca le ganó, nunca le marcó, racha en el cruce
+ const nx=db.matches.filter(m=>m.div===dv&&m.status!=='fin').sort((a,b)=>a.round-b.round),nr=nx[0]?.round;
+ nx.filter(m=>m.round===nr).forEach(m=>{const f=h2hFact(m.home,m.away);if(f)add(f.tid,f.sc,'neu','h2h',`Fecha ${nr}: ${f.txt}`)});
  // Líder: ventaja sobre el 2º (si el título no está definido)
  const st=standings(dv),cl=clinches(dv);
  if(st.length>1&&!(cl[st[0].id]||[]).includes('champ')){const d=st[0].pts-st[1].pts;if(d>=4)add(st[0].id,d*1.1,'neu','lider',`${tl(st[0].id)} le saca ${B(d+' puntos')} al segundo`)}
@@ -418,6 +421,7 @@ function recordsView(){
  const seasonList=all.filter(r=>r.temporada===sy);
  return seg()+`<div class="box"><h3>Récords históricos<span>${DIVS[dv]} · ${years.length} temporada${years.length===1?'':'s'} archivada${years.length===1?'':'s'}</span></h3>${table(REC_ORD.map(k=>hist[k]).filter(Boolean),true)}
   <div class="lg">La mejor (o peor) marca de todas las temporadas cargadas. Las rachas cuentan solo partidos de liga. En empate se queda quien la logró primero.</div></div>
+  ${allTimeScorersBox(dv)}
   <div class="box"><h3>Temporada ${sy}${sy===y?' (en curso)':''}<span>${years.length>1?years.map(x=>`<button class="chip ${x===sy?'on':''}" onclick="go('records',{recYear:${x}})">${x}</button>`).join(''):''}</span></h3>${table(seasonList,false)}
   ${sy===y?'<div class="lg">Se actualiza con cada resultado.</div>':''}</div>`;
 }

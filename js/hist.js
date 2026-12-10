@@ -117,3 +117,79 @@ function histBracket(K){
  let out='<div style="display:flex;overflow-x:auto;padding-bottom:8px">';cols.forEach((c,i)=>{out+=col(c);if(i<cols.length-1)out+=svg(c.length)});
  return `<div class="lg" style="padding:0 0 8px">${cols.map(c=>HFASE_TXT[c[0].fase]).join(' · ')} — en chico cada partido (ida | vuelta | extra), en grande el global o el partido que definió.</div>`+out+'</div>';
 }
+
+/* ---- Cara a cara histórico: temporada actual + archivo (liga y copa) ----
+   Cada partido lleva el link a su fecha del fixture (o a la copa de esa temporada). */
+function h2hAll(a,b){
+ const isPair=(h,v)=>(h===a&&v===b)||(h===b&&v===a),yr=curYear();
+ const cur=teamMatches(a).filter(m=>isPair(m.home,m.away)&&m.status==='fin').sort(byRecent)
+  .map(m=>({home:m.home,away:m.away,hg:m.hg,ag:m.ag,year:yr,cup:!!m.cup,comp:m.cup?'Copa THC':DIVS[m.div],
+   tag:m.cup?(HFASE_TXT[m.fase]||m.fase)+(m.leg===2?' · Vuelta':m.leg===3?' · Tercer partido':cupLeg(m.llave,2)?' · Ida':''):'Fecha '+m.round,
+   href:m.cup?'#/copa':`#/fixture?div=${m.div}&round=${m.round}`,ev:evline(m)}));
+ const liga=HIST.partidos.filter(m=>isPair(m.local_id,m.visita_id)&&m.gl!=null)
+  .map(m=>({home:m.local_id,away:m.visita_id,hg:m.gl,ag:m.gv,year:m.temporada,cup:false,comp:DIVS[m.div],tag:'Fecha '+m.fecha,k:m.fecha,
+   href:`#/fixture?div=${m.div}&temp=${m.temporada}&round=${m.fecha}`,ev:hev(m)}));
+ const legs={};HIST.copa.forEach(r=>{const k=r.temporada+'|'+r.llave;legs[k]=(legs[k]||0)+1});
+ const copa=HIST.copa.filter(r=>isPair(r.local_id,r.visita_id)&&r.gl!=null)
+  .map(r=>({home:r.local_id,away:r.visita_id,hg:r.gl,ag:r.gv,year:r.temporada,cup:true,comp:'Copa THC',
+   tag:(HFASE_TXT[r.fase]||r.fase)+' · '+(r.nota||(legs[r.temporada+'|'+r.llave]===1?'Partido único':r.leg===1?'Ida':r.leg===2?'Vuelta':'Tercer partido')),
+   k:100+HFASES.indexOf(r.fase)*10+r.leg,href:`#/copa?temp=${r.temporada}`,ev:''}));
+ return[...cur,...[...liga,...copa].sort((x,y)=>y.year-x.year||y.k-x.k)];
+}
+/* Balance de a frente a b sobre una lista de partidos. */
+function h2hSum(all,a){
+ let w=0,d=0,l=0,gf=0,gc=0;all.forEach(m=>{const f=m.home===a?m.hg:m.ag,c=m.home===a?m.ag:m.hg;gf+=f;gc+=c;if(f>c)w++;else if(f<c)l++;else d++});
+ return{n:all.length,w,d,l,gf,gc};
+}
+/* El dato más llamativo de un cruce que todavía no se juega (null si no hay nada que contar).
+   Devuelve {tid (equipo protagonista), sc (peso), txt}. */
+function h2hFact(home,away){
+ if(!HIST.loaded){loadHist();return null}
+ if(!T(home)||!T(away))return null;
+ const all=h2hAll(home,away);if(all.length<3)return null;
+ const B=x=>`<b>${x}</b>`,tl=id=>`<a href="#/h2h?a=${home}&b=${away}">${tn(id)}</a>`;
+ for(const[x,y]of[[home,away],[away,home]]){
+  const s=h2hSum(all,x);
+  if(s.gf===0)return{tid:y,sc:s.n*3,txt:`${tl(x)} nunca le ha marcado a ${tl(y)}: ${B(s.n+' partidos')}, global ${B(s.gc+'-0')} para ${tn(y)}`};
+ }
+ for(const[x,y]of[[home,away],[away,home]]){
+  const s=h2hSum(all,x);
+  if(s.w===0)return{tid:y,sc:s.n*2.2,txt:`${tl(x)} nunca le ha ganado a ${tl(y)} en ${B(s.n+' partidos')} (${s.d} empate${s.d===1?'':'s'}, ${s.l} derrota${s.l===1?'':'s'}; goles ${s.gf}-${s.gc})`};
+ }
+ // racha: el mismo equipo ganó los últimos N cruces
+ const win=m=>m.hg>m.ag?m.home:m.ag>m.hg?m.away:null,w0=win(all[0]);
+ if(w0){let n=0;for(const m of all){if(win(m)===w0)n++;else break}
+  if(n>=4){const o=w0===home?away:home;return{tid:w0,sc:n*1.8,txt:`${tl(w0)} le ganó los ${B('últimos '+n+' partidos')} a ${tl(o)}`}}}
+ return null;
+}
+const h2hLine=m=>{const f=h2hFact(m.home,m.away);return f?`<div class="h2hf">Cara a cara: ${f.txt}</div>`:''};
+
+/* ---- Goleadores históricos de cada liga (temporadas con goleadores registrados + la actual) ---- */
+const nkey=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function allTimeScorers(dv){
+ const G={},yr=curYear();
+ const add=(name,g,y,team,eq)=>{if(!g)return;const k=nkey(name),r=G[k]||(G[k]={name,g:0,ys:new Set(),y:-1,team:null,eq:''});
+  r.g+=g;r.ys.add(y);if(y>r.y){r.y=y;r.name=name;r.team=team;r.eq=eq}};
+ HIST.jug.filter(j=>j.div===dv&&j.temporada!==yr).forEach(j=>add(j.nombre,j.goles,j.temporada,T(j.team_id)?j.team_id:null,j.equipo||''));
+ db.players.filter(p=>T(p.team)?.div===dv).forEach(p=>add(p.name,p.goals,yr,p.team,''));
+ // "Embolo" y "B. Embolo" son el mismo jugador si hay una sola variante con inicial
+ Object.keys(G).forEach(k=>{if(/^[a-z]\. /.test(k)||!G[k])return;
+  const v=Object.keys(G).filter(x=>/^[a-z]\. /.test(x)&&x.slice(3)===k);if(v.length!==1)return;
+  const a=G[v[0]],b=G[k];a.g+=b.g;b.ys.forEach(y=>a.ys.add(y));if(b.y>a.y){a.y=b.y;a.team=b.team;a.eq=b.eq}delete G[k]});
+ return Object.values(G).sort((a,b)=>b.g-a.g||a.name.localeCompare(b.name));
+}
+function allTimeScorersBox(dv,n=5){
+ if(!HIST.loaded){loadHist();return''}
+ const L=allTimeScorers(dv);if(!L.length)return'';
+ const cut=L[Math.min(n,L.length)-1].g,top=L.filter(r=>r.g>=cut).slice(0,n+3);
+ const yrs=[...new Set(HIST.jug.filter(j=>j.div===dv).map(j=>j.temporada)),curYear()].sort();
+ const row=r=>{const pos=L.filter(x=>x.g>r.g).length+1;
+  return `<div class="rw"><span>${pos}. <b style="font-weight:600">${esc(r.name)}</b> <span class="mu">${r.team?tn(r.team):esc(r.eq)} · ${r.ys.size} temporada${r.ys.size===1?'':'s'}</span></span><b>${r.g}</b></div>`};
+ return `<div class="box"><h3>⚽ Goleadores históricos<span>${DIVS[dv]}</span></h3>${top.map(row).join('')}<div class="lg">Suma los goles de liga de ${yrs.join(', ')} (temporadas con goleadores registrados; la actual se actualiza con cada resultado).</div></div>`;
+}
+
+/* Campeón de la Copa THC de la temporada actual, en cuanto se define la final. */
+function copaChampBox(){
+ const fin=llaveAgg('FINAL-01');if(!fin?.decided)return'';
+ return `<div class="box"><div class="rw" style="padding:12px"><span>🏆 Campeón Copa THC ${curYear()}: <a href="#/equipos?team=${fin.winner}">${crest(fin.winner)}${tn(fin.winner)}</a></span></div></div>`;
+}

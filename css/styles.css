@@ -297,3 +297,8 @@ a:hover{text-decoration:underline}
 .rec a{color:inherit;font-weight:600;text-decoration:none}.rec a:hover{text-decoration:underline}
 .box h3 span a{color:inherit;font-weight:600;text-decoration:none}
 .ssel{align-items:center}.ssel button{font-size:12px;padding:4px 10px}
+
+a.h2hrow{color:inherit;text-decoration:none}
+a.h2hrow:hover b{text-decoration:underline}
+.h2hf{padding:0 12px 9px;font-size:11.5px;color:var(--mu);text-align:center;border-bottom:1px solid var(--ln)}
+.h2hf a{color:inherit}
