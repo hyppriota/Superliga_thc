@@ -11,10 +11,10 @@ const app=document.getElementById('app');
 function stateToHash(){
  const p=new URLSearchParams();
  switch(S.view){
-  case'tablas':case'jugadores':p.set('div',S.div);break;
+  case'tablas':case'jugadores':p.set('div',S.div);if(S.season)p.set('temp',S.season);break;
   case'records':p.set('div',S.div);if(S.recYear)p.set('t',S.recYear);break;
-  case'fixture':p.set('div',S.div);if(S.round!=null)p.set('round',S.round);break;
-  case'copa':if(S.copaView==='bracket')p.set('ver','bracket');if(S.bracketSel)p.set('llave',S.bracketSel);break;
+  case'fixture':p.set('div',S.div);if(S.season)p.set('temp',S.season);if(S.round!=null)p.set('round',S.round);break;
+  case'copa':if(S.season)p.set('temp',S.season);if(S.copaView==='bracket')p.set('ver','bracket');if(S.bracketSel)p.set('llave',S.bracketSel);break;
   case'equipos':if(S.team){p.set('team',S.team);if(S.formDir==='next')p.set('forma','next')}break;
   case'h2h':if(S.h2h){p.set('a',S.h2h.a);p.set('b',S.h2h.b)}break;
   case'buscar':if(S.q)p.set('q',S.q);break;
@@ -32,6 +32,7 @@ function hashToState(){
  S.bracketSel=p.get('llave');
  S.team=p.get('team');
  S.recYear=p.has('t')?+p.get('t'):null;
+ S.season=p.has('temp')?+p.get('temp'):null;
  S.formDir=p.get('forma')==='next'?'next':'prev';
  S.h2h=p.get('a')&&p.get('b')?{a:p.get('a'),b:p.get('b')}:null;
  if(S.view==='buscar')S.q=p.get('q')||'';
