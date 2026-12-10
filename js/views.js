@@ -164,7 +164,7 @@ const V={
  },
 
  jugadores(){
-  if(pastSeason())return seg()+seasonBar(S.div)+allTimeScorersBox(S.div)+histJugadores(S.div,S.season);
+  if(pastSeason())return seg()+seasonBar(S.div)+histJugadores(S.div,S.season);
   const byDiv=dv=>db.players.filter(p=>T(p.team)?.div===dv);
   const rid=s=>'rk-'+s.replace(/[^a-z0-9]/gi,'')+'-'+S.div;
   const rank=(list,key,label,icon,scope)=>{const g=rankPlayers(list,p=>p[key],key,scope);
@@ -177,7 +177,8 @@ const V={
    return `<div class="box"><h3>${label} · ${DIVS[dv]}</h3>${top.map(row).join('')||'<div class="empty">Sin datos.</div>'}${rest.length?`<div id="${id}" class="hide">${rest.map((r,i)=>row(r,i+6)).join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}</div>`};
   const cup=db.cupPlayers||[],cl=`<img class="tl" alt="" src="${DLOGO.thc}">`;
   const L=byDiv(S.div);
-  return seg()+seasonBar(S.div)+allTimeScorersBox(S.div)+rank(L,'goals','Goleadores','⚽','liga')+rank(L,'mvp','Ranking MVP','🏅','liga')+rank(L,'yc','Más amarillas','🟨','liga')+rank(L,'rc','Más rojas','🟥','liga')
+  const yr=curYear()??'';
+  return seg()+seasonBar(S.div)+rank(L,'goals','Goleadores '+yr,'⚽','liga')+rank(L,'mvp','Ranking MVP '+yr,'🏅','liga')+allTimeScorersBox(S.div)+rank(L,'yc','Más amarillas','🟨','liga')+rank(L,'rc','Más rojas','🟥','liga')
    +teamCards(S.div,'yc','Equipos con más amarillas')+teamCards(S.div,'rc','Equipos con más rojas')
    +rank(cup,'goals',cl+'Goleadores · Copa THC','⚽','copa')+rank(cup,'mvp',cl+'Ranking MVP · Copa THC','🏅','copa')+rank(cup,'yc',cl+'Más amarillas · Copa THC','🟨','copa')+rank(cup,'rc',cl+'Más rojas · Copa THC','🟥','copa');
  },

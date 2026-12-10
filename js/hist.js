@@ -73,8 +73,8 @@ function histJugadores(dv,y){
  const rank=(key,label,icon)=>{const g=L.filter(j=>j[key]>0).sort((a,b)=>b[key]-a[key]||a.nombre.localeCompare(b.nombre));
   const top=g.slice(0,6),rest=g.slice(6,TOP_MAX),id='hrk-'+key+dv+y;
   const row=(j,i)=>`<div class="rw"><span>${i+1}. <b style="font-weight:600">${esc(j.nombre)}</b> <span class="mu">${j.team_id&&T(j.team_id)?tn(j.team_id):esc(j.equipo||'')}</span></span><b>${j[key]}</b></div>`;
-  return `<div class="box"><h3>${icon} ${label} · ${y}</h3>${top.map(row).join('')||'<div class="empty">Sin datos.</div>'}${rest.length?`<div id="${id}" class="hide">${rest.map((j,i)=>row(j,i+6)).join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}</div>`};
- return rank('goles','Goleadores','⚽')+rank('mvp','Ranking MVP','🏅')+`<div class="lg">Datos tal como se registraron esa temporada.</div>`;
+  return `<div class="box"><h3>${icon} ${label} ${y}</h3>${top.map(row).join('')||'<div class="empty">Sin datos.</div>'}${rest.length?`<div id="${id}" class="hide">${rest.map((j,i)=>row(j,i+6)).join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}</div>`};
+ return rank('goles','Goleadores','⚽')+rank('mvp','Ranking MVP','🏅')+allTimeScorersBox(dv)+`<div class="lg">Datos tal como se registraron esa temporada.</div>`;
 }
 
 /* ---- Copa de temporadas pasadas: lista y bracket ---- */
@@ -178,14 +178,13 @@ function allTimeScorers(dv){
   const a=G[v[0]],b=G[k];a.g+=b.g;b.ys.forEach(y=>a.ys.add(y));if(b.y>a.y){a.y=b.y;a.team=b.team;a.eq=b.eq}delete G[k]});
  return Object.values(G).sort((a,b)=>b.g-a.g||a.name.localeCompare(b.name));
 }
-function allTimeScorersBox(dv,n=5){
+function allTimeScorersBox(dv){
  if(!HIST.loaded){loadHist();return''}
  const L=allTimeScorers(dv);if(!L.length)return'';
- const cut=L[Math.min(n,L.length)-1].g,top=L.filter(r=>r.g>=cut).slice(0,n+3);
+ const top=L.slice(0,6),rest=L.length>6?L.slice(6).filter(r=>r.g===L[5].g):[],id='rk-hist-'+dv;
  const yrs=[...new Set(HIST.jug.filter(j=>j.div===dv).map(j=>j.temporada)),curYear()].sort();
- const row=r=>{const pos=L.filter(x=>x.g>r.g).length+1;
-  return `<div class="rw"><span>${pos}. <b style="font-weight:600">${esc(r.name)}</b> <span class="mu">${r.team?tn(r.team):esc(r.eq)} · ${r.ys.size} temporada${r.ys.size===1?'':'s'}</span></span><b>${r.g}</b></div>`};
- return `<div class="box"><h3>⚽ Goleadores históricos<span>${DIVS[dv]}</span></h3>${top.map(row).join('')}<div class="lg">Suma los goles de liga de ${yrs.join(', ')} (temporadas con goleadores registrados; la actual se actualiza con cada resultado).</div></div>`;
+ const row=(r,i)=>`<div class="rw" title="${r.ys.size} temporada${r.ys.size===1?'':'s'}"><span>${i+1}. ${r.team?`<a href="#/equipos?team=${r.team}">${esc(r.name)}</a> <span class="mu">${tn(r.team)}</span>`:`<b style="font-weight:600">${esc(r.name)}</b> <span class="mu">${esc(r.eq)}</span>`}</span><b>${r.g}</b></div>`;
+ return `<div class="box"><h3>⚽ Goleadores históricos</h3>${top.map(row).join('')}${rest.length?`<div id="${id}" class="hide">${rest.map((r,i)=>row(r,i+6)).join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}<div class="lg">Goles de liga de ${yrs.join(', ')}.</div></div>`;
 }
 
 /* Campeón de la Copa THC de la temporada actual, en cuanto se define la final. */
