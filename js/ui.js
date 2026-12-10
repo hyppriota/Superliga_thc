@@ -10,8 +10,10 @@ const posChip=pos=>pos?`<span class="pchip" style="background:${POSC[pos]}" titl
 
 /* Escudo: imagen de Supabase Storage; si falla o no hay, círculo con iniciales. */
 /* Escudo de un equipo que ya no está en la liga (solo queda su nombre en el archivo). */
+const HIST_CREST={'Arsisiper':'arsisiper','Camps':'camps','Floremin':'floremin','Hyppia Juniors':'hyppia-juniors','Pait':'pait','Photo':'photo','Pipo CF':'pipo-cf','Portoliz':'portoliz','Valdemesin':'valdemesin'};
 function crestByName(name){
  if(!name)return'<span class="cr">?</span>';
+ if(HIST_CREST[name])return `<img class="cr" alt="" loading="lazy" src="assets/escudos/hist/${HIST_CREST[name]}.webp">`;
  const init=name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  let hue=0;for(const c of name)hue+=c.charCodeAt(0);hue%=360;
  return `<span class="cr" style="background:hsl(${hue},20%,50%)">${esc(init)}</span>`;
