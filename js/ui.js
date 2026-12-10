@@ -83,7 +83,7 @@ function evEditor(m){
 
 function mrow(m){
  const st=m.status,lab=st==='fin'?'Final':st==='vivo'?'En juego':(m.time||'—');
- let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Historial entre estos equipos" onclick="goH2H('${m.home}','${m.away}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':h2hLine(m)}`;
+ let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Ficha del partido" onclick="goPartido('${m.id}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':h2hLine(m)}`;
  if(edit){
   const opts=sel=>'<option value="">Por definir</option>'+db.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   h+=(m.status==='vivo'?suspLine(m):'')+`<div class="ed">

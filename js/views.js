@@ -157,6 +157,7 @@ const V={
    <div class="box"><h3>${divHeader(t.div)}<span>Tabla</span></h3>${stTable}</div>
   </div>
   ${teamInsightsBox(t.id)}
+  ${teamTrajectoryBox(t.id)}
   <div class="box"><h3>Último partido</h3>${lm?`${mrow(lm)}<div class="wn" style="padding:0 12px 10px">Alineación titular: próximamente.</div>`:'<div class="empty">Todavía no jugó.</div>'}</div>
   <div class="box"><h3>Plantel<span>${pl.length} jugador${pl.length===1?'':'es'}</span></h3><div class="rw"><span class="mu">DT</span>${edit?`<input value="${esc(t.dt||'')}" placeholder="DT" onchange="setTF('${t.id}','dt',this.value)">`:`<span>${esc(t.dt||'Por cargar')}</span>`}</div>${edit?`<div class="rw"><span class="mu">Estadio</span><input value="${esc(t.stadium||'')}" placeholder="Estadio" onchange="setTF('${t.id}','stadium',this.value)"></div>`:''}${pl.map(playerRow).join('')||'<div class="empty">Sin jugadores cargados.</div>'}
   <div class="lg">${Object.entries(POSN).map(([k,v])=>`${posChip(k)}${v} `).join('')}</div></div>
@@ -184,6 +185,7 @@ const V={
  },
 
  records(){return recordsView()},
+ partido(){return partidoView()},
  disciplina(){
   const ligaRows=disciplineRows(db.players,false).sort((a,b)=>b.pend-a.pend||(b.cerca?1:0)-(a.cerca?1:0)||b.gen-a.gen);
   const copaRows=disciplineRows(db.cupPlayers||[],true).sort((a,b)=>b.pend-a.pend||b.gen-a.gen);

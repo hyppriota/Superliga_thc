@@ -2,7 +2,7 @@
 let db={temporadas:[],teams:[],players:[],matches:[],cup:[],cupPlayers:[],camisetas:[],titulos:[],records:[]};
 let edit=false,loaded=false;
 const S={view:'tablas',div:'thc',round:null,team:null,q:'',formDir:'prev',copaView:'lista',bracketSel:null,h2h:null,evOpen:null};
-const VIEWS=['tablas','fixture','copa','jugadores','equipos','records','disciplina','h2h','buscar','editor'];
+const VIEWS=['tablas','fixture','copa','jugadores','equipos','records','disciplina','h2h','partido','buscar','editor'];
 const app=document.getElementById('app');
 
 /* ---- Navegación con la URL (#/vista?parametros) ----
@@ -17,6 +17,7 @@ function stateToHash(){
   case'copa':if(S.season)p.set('temp',S.season);if(S.copaView==='bracket')p.set('ver','bracket');if(S.bracketSel)p.set('llave',S.bracketSel);break;
   case'equipos':if(S.team){p.set('team',S.team);if(S.formDir==='next')p.set('forma','next')}break;
   case'h2h':if(S.h2h){p.set('a',S.h2h.a);p.set('b',S.h2h.b)}break;
+  case'partido':if(S.mid)p.set('id',S.mid);break;
   case'buscar':if(S.q)p.set('q',S.q);break;
  }
  const qs=p.toString();
@@ -35,6 +36,7 @@ function hashToState(){
  S.season=p.has('temp')?+p.get('temp'):null;
  S.formDir=p.get('forma')==='next'?'next':'prev';
  S.h2h=p.get('a')&&p.get('b')?{a:p.get('a'),b:p.get('b')}:null;
+ S.mid=p.get('id');
  if(S.view==='buscar')S.q=p.get('q')||'';
  S.evOpen=null;
 }
