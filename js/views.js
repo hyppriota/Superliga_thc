@@ -99,20 +99,38 @@ const V={
 
  h2h(){
   const{a,b}=S.h2h||{};if(!T(a)||!T(b))return'<div class="empty">Elegí un enfrentamiento desde un partido.</div>';
-  const isPair=m=>(m.home===a&&m.away===b)||(m.home===b&&m.away===a);
-  const all=teamMatches(a).filter(m=>isPair(m)&&m.status==='fin')
-   .map(m=>({...m,comp:m.cup?'Copa':'Liga',tag:m.cup?m.fase+' · '+m.llave:'Fecha '+m.round}))
-   .sort(byRecent);
-  let wa=0,wb=0,e=0;all.forEach(m=>{const ga=m.home===a?m.hg:m.ag,gb=m.home===b?m.hg:m.ag;if(ga>gb)wa++;else if(gb>ga)wb++;else e++});
+  if(!HIST.loaded)loadHist();
+  const isPair=(h,v)=>(h===a&&v===b)||(h===b&&v===a);
+  const yr=curYear();
+  /* Temporada actual (con eventos cargados) */
+  const cur=teamMatches(a).filter(m=>isPair(m.home,m.away)&&m.status==='fin').sort(byRecent)
+   .map(m=>({home:m.home,away:m.away,hg:m.hg,ag:m.ag,year:yr,cup:!!m.cup,comp:m.cup?'Copa THC':DIVS[m.div],tag:m.cup?(m.fase+(m.llave?' · '+m.llave:'')):'Fecha '+m.round,ev:evline(m)}));
+  /* Archivo histórico: liga y copa */
+  const liga=HIST.partidos.filter(m=>isPair(m.local_id,m.visita_id)&&m.gl!=null)
+   .map(m=>({home:m.local_id,away:m.visita_id,hg:m.gl,ag:m.gv,year:m.temporada,cup:false,comp:DIVS[m.div],tag:'Fecha '+m.fecha,k:m.fecha,ev:hev(m)}));
+  const legs={};HIST.copa.forEach(r=>{const k=r.temporada+'|'+r.llave;legs[k]=(legs[k]||0)+1});
+  const copa=HIST.copa.filter(r=>isPair(r.local_id,r.visita_id)&&r.gl!=null)
+   .map(r=>({home:r.local_id,away:r.visita_id,hg:r.gl,ag:r.gv,year:r.temporada,cup:true,comp:'Copa THC',
+     tag:(HFASE_TXT[r.fase]||r.fase)+' · '+(r.nota||(legs[r.temporada+'|'+r.llave]===1?'Partido único':r.leg===1?'Ida':r.leg===2?'Vuelta':'Tercer partido')),
+     k:100+HFASES.indexOf(r.fase)*10+r.leg,ev:''}));
+  const past=[...liga,...copa].sort((x,y)=>y.year-x.year||y.k-x.k);
+  const all=[...cur,...past];
+  let wa=0,wb=0,e=0,ga=0,gb=0;all.forEach(m=>{const x=m.home===a?m.hg:m.ag,y=m.home===b?m.hg:m.ag;ga+=x;gb+=y;if(x>y)wa++;else if(y>x)wb++;else e++});
+  const nL=all.filter(m=>!m.cup).length,nC=all.length-nL;
+  const yrs=[...new Set(all.map(m=>m.year))];
+  const row=m=>`<div class="h2hrow"><span>${crest(m.home)}${tn(m.home)}</span><b>${m.hg} - ${m.ag}</b><span class="r">${tn(m.away)}${crest(m.away)}</span></div>${m.ev||''}<div class="ven" style="text-align:left;padding:0 12px 8px"><span class="badge">${esc(m.comp)} ${m.year??''}</span> ${esc(m.tag)}</div>`;
+  let lastY=null;
+  const list=all.map(m=>{const h=m.year!==lastY?`<div class="leg">Temporada ${m.year??''}</div>`:'';lastY=m.year;return h+row(m)}).join('');
   return `<div class="seg"><button onclick="goBack()">← Volver</button></div>
-  <div class="box"><h3 style="justify-content:center">Enfrentamientos anteriores<span>Jugaron ${all.length} ${all.length===1?'vez':'veces'}</span></h3>
+  <div class="box"><h3 style="justify-content:center">Enfrentamientos históricos<span>Jugaron ${all.length} ${all.length===1?'vez':'veces'}</span></h3>
    <div class="h2hstat">
     <div>${crest(a)}<span>${tn(a)}</span><b>${wa}</b><span class="mu" style="font-size:11px">Victorias</span></div>
     <div><b>${e}</b><span class="mu" style="font-size:11px">Empates</span></div>
     <div>${crest(b)}<span>${tn(b)}</span><b>${wb}</b><span class="mu" style="font-size:11px">Victorias</span></div>
    </div>
+   ${all.length?`<div class="mu" style="text-align:center;font-size:11.5px;padding:0 12px 10px">Liga ${nL} · Copa ${nC} · Goles ${ga} - ${gb}${yrs.length>1?' · Desde '+Math.min(...yrs.filter(Boolean)):''}${HIST.loaded?'':' · cargando archivo…'}</div>`:''}
   </div>
-  <div class="box"><h3>Historial de partidos</h3>${all.map(m=>`<div class="h2hrow"><span>${crest(m.home)}${tn(m.home)}</span><b>${m.hg} - ${m.ag}</b><span class="r">${tn(m.away)}${crest(m.away)}</span></div><div class="ven" style="text-align:left;padding:0 12px 8px"><span class="badge">${m.comp}</span> ${esc(m.tag)} · 🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>`).join('')||'<div class="empty">Todavía no se enfrentaron.</div>'}</div>`;
+  <div class="box"><h3>Historial de partidos</h3>${list||(HIST.loaded?'<div class="empty">Todavía no se enfrentaron.</div>':'<div class="empty">Cargando historial…</div>')}</div>`;
  },
 
  equipos(){
