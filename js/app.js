@@ -178,7 +178,7 @@ async function del(kind,id){
 }
 function setCaptain(id){const p=db.players.find(x=>x.id===id);if(!p)return;const was=p.captain;db.players.filter(x=>x.team===p.team).forEach(x=>x.captain=false);p.captain=!was;commit(p.captain?`${p.name} es capitán`:'Capitán quitado')}
 function setPos(id,v){const p=db.players.find(x=>x.id===id);if(!p)return;p.position=v||null;commit('Posición cambiada')}
-function setTF(id,k,v){const t=T(id);if(!t)return;t[k]=v.trim()||null;commit(k==='dt'?'DT cambiado':k==='stadium'?'Estadio cambiado':'Cambio guardado')}
+function setTF(id,k,v){const t=T(id);if(!t)return;t[k]=v.trim()||null;commit(k==='dt'?'DT cambiado':k==='stadium'?'Estadio cambiado':k==='color'?'Color cambiado':'Cambio guardado')}
 function bumpDone(id,isCup,delta){const p=(isCup?db.cupPlayers:db.players).find(x=>x.id===id);if(!p)return;p.suspDone=Math.max(0,(p.suspDone||0)+delta);commit(delta>0?`Suspensión de ${p.name} cumplida`:`Suspensión de ${p.name} restaurada`)}
 
 function toggleEv(id){S.evOpen=S.evOpen===id?null:id;render()}
