@@ -1,7 +1,9 @@
 /* ===== PIEZAS DE INTERFAZ (HTML reutilizable, avisos, ventanas) ===== */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tn=id=>T(id)?esc(T(id).name):'Por definir';
-const ICON={G:'⚽',Y:'🟨',R:'🟥',M:'🏅'};
+const ICON={G:'⚽',Y:'🟨',R:'🟥',M:'🏅',A:'👟'};
+/* Asistencias: se registran desde la temporada 2027. */
+const asistOn=()=>(curYear()||0)>=2027;
 const PN=id=>{const p=anyP(id);return p?esc(p.name):'?'};
 const POSC={POR:'#8b5e34',DEF:'#2f6fe4',MED:'#0f9d58',DEL:'#e5484d'};
 const POSN={POR:'Arquero',DEF:'Defensa',MED:'Mediocampo',DEL:'Delantero'};
@@ -62,13 +64,13 @@ function evEditor(m){
  const mvps=ev.filter(e=>e.t==='M').length;
  const warnM=mvps>1?`<div class="wn">⚠ Este partido tiene ${mvps} MVP cargados; debería haber uno solo.</div>`:'';
  const cnt=(pid,t)=>ev.filter(e=>e.p===pid&&e.t===t).length;
- const badges=pid=>['G','Y','R','M'].map(t=>{const n=cnt(pid,t);return n?`<span class="qe-b">${ICON[t]}${n>1?n:''}</span>`:''}).join('');
+ const badges=pid=>['G','A','Y','R','M'].map(t=>{const n=cnt(pid,t);return n?`<span class="qe-b">${ICON[t]}${n>1?n:''}</span>`:''}).join('');
  const btn=(pid,t,lab)=>`<button class="qe-k" title="${lab}" aria-label="${lab}" onclick="addEv('${m.id}','${t}','${pid}')">${ICON[t]}</button>`;
  const roster=team=>{
   const pl=db.players.filter(p=>p.team===team).sort((a,b)=>(POSORD[a.position]??4)-(POSORD[b.position]??4)||a.name.localeCompare(b.name));
   const rival=team===m.home?m.away:m.home;
   return `<div class="qe-col"><div class="qe-h">${crest(team)}<b>${tn(team)}</b></div>
-   ${pl.map(p=>`<div class="qe-r${susp.has(p.id)?' susp':''}${S.justAdded===p.id?' qe-new':''}"><span class="qe-n">${posChip(p.position)}<span>${esc(p.name)}</span>${susp.has(p.id)?'<span class="qe-s" title="Suspendido para este partido">⛔</span>':''}${badges(p.id)}</span><span class="qe-ks">${btn(p.id,'G','Gol de '+esc(p.name))}${btn(p.id,'Y','Amarilla a '+esc(p.name))}${btn(p.id,'R','Roja a '+esc(p.name))}${btn(p.id,'M','MVP: '+esc(p.name))}</span></div>`).join('')||'<div class="mu">Sin jugadores cargados.</div>'}
+   ${pl.map(p=>`<div class="qe-r${susp.has(p.id)?' susp':''}${S.justAdded===p.id?' qe-new':''}"><span class="qe-n">${posChip(p.position)}<span>${esc(p.name)}</span>${susp.has(p.id)?'<span class="qe-s" title="Suspendido para este partido">⛔</span>':''}${badges(p.id)}</span><span class="qe-ks">${btn(p.id,'G','Gol de '+esc(p.name))}${btn(p.id,'Y','Amarilla a '+esc(p.name))}${btn(p.id,'R','Roja a '+esc(p.name))}${btn(p.id,'M','MVP: '+esc(p.name))}${asistOn()?btn(p.id,'A','Asistencia de '+esc(p.name)):''}</span></div>`).join('')||'<div class="mu">Sin jugadores cargados.</div>'}
    <button class="qe-og" onclick="addEv('${m.id}','OG',null,'${rival}')">⚽ Autogol de ${tn(team)} <span class="mu">(suma para ${tn(rival)})</span></button>
    <div class="qe-add"><input id="np-${team}" placeholder="Nuevo jugador" aria-label="Nombre del nuevo jugador de ${tn(team)}" autocomplete="off" onkeydown="if(event.key==='Enter')addPlayerQuick('${m.id}','${team}')"><select id="npp-${team}" aria-label="Posición"><option value="">Pos.</option><option value="POR">GK</option><option value="DEF">DEF</option><option value="MED">MED</option><option value="DEL">DEL</option></select><button onclick="addPlayerQuick('${m.id}','${team}')">+ Agregar</button></div></div>`;
  };
