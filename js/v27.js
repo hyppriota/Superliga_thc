@@ -1,4 +1,5 @@
-/* ---- Diseño 2027 (en prueba) ----
+/* ---- Diseño 2027 ----
+   Perfil de equipo: ya es el oficial (equipo27). Las demás pantallas nuevas se prueban con el interruptor.
    Solo se ve con el interruptor encendido (link con v27=1, se recuerda en este navegador).
    Con v27=0, o el botón "Volver al diseño actual", se apaga. En modo edición se usa siempre el diseño actual. */
 function v27(){try{return localStorage.getItem('v27')==='1'}catch(e){return false}}
@@ -6,7 +7,7 @@ function setV27(on){try{on?localStorage.setItem('v27','1'):localStorage.removeIt
 const v27bar=()=>`<div class="v27bar"><span><b>Diseño 2027</b> · versión de prueba, solo la ves tú</span><button onclick="setV27(0)">Volver al diseño actual</button></div>`;
 function teamColor(t){if(t.color)return t.color;let h=0;for(const c of t.name)h+=c.charCodeAt(0);return`hsl(${h%360},55%,34%)`}
 /* Fotos de estadios (en assets/estadios/<id del equipo>.webp). */
-const STADIUM_IMG={thc9:'assets/estadios/thc9.webp'};
+const STADIUM_IMG={thc9:'assets/estadios/thc9.webp',thc16:'assets/estadios/thc16.webp'};
 const stadiumImg=id=>STADIUM_IMG[id]?`<img class="v27simg" src="${STADIUM_IMG[id]}" alt="Estadio ${esc(T(id)?.stadium||'')}" loading="lazy">`:'';
 /* ¿Color claro? (para usar texto oscuro encima) */
 function isLight(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165}
@@ -24,7 +25,7 @@ function equipo27(t){
  const ini=n=>n.replace(/\./g,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  const col=teamColor(t);
  // Encabezado
- let h=v27bar()+`<section class="v27hero${isLight(col)?' light':''}" style="--tc:${col};--tc2:${t.color2||col}">
+ let h=`<section class="v27hero${isLight(col)?' light':''}" style="--tc:${col};--tc2:${t.color2||col}">
   <div class="v27crest">${crest(t.id)}</div>
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
    <span class="v27sub">Entrenador</span><b>${esc(t.dt||'Por cargar')}</b>${titleLine(t.id)}</div>
