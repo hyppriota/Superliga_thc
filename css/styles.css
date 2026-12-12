@@ -352,3 +352,4 @@ a.h2hrow:hover b{text-decoration:underline}
 .v27ins>.box{margin:0 0 12px}
 .v27ins{margin-top:12px}
 .v27simg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.v27hero.two{border-bottom:6px solid var(--tc2)}.v27hero.two .v27crest .cr,.v27hero.two .v27crest img.cr{box-shadow:0 0 0 4px var(--tc2)}.v27hero.two .v27stats{border-color:var(--tc2)}

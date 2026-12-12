@@ -18,7 +18,7 @@ const sb=SB_LIB_OK?window.supabase.createClient(SB_URL,SB_KEY):{
 // Temporada activa: se resuelve en Data.load() desde la fila is_current de "temporadas".
 let SEASON_ID=null;
 
-const TEAM_COLS=['id','name','div','fed','dt','stadium','logo_url','color'];
+const TEAM_COLS=['id','name','div','fed','dt','stadium','logo_url','color','color2'];
 const toDbTeam=t=>Object.fromEntries(TEAM_COLS.map(c=>[c,t[c]??null]));
 const toDbMatch=m=>({id:m.id,div:m.div,round:m.round,home_id:m.home,away_id:m.away,hg:m.hg,ag:m.ag,status:m.status,time:m.time||null,ev:m.ev||[],season_id:m.season_id||SEASON_ID,fin_at:m.fin_at||null});
 const fromDbMatch=r=>({id:r.id,div:r.div,round:r.round,home:r.home_id,away:r.away_id,hg:r.hg,ag:r.ag,status:r.status,time:r.time,ev:r.ev||[],season_id:r.season_id,fin_at:r.fin_at||null});

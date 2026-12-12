@@ -22,7 +22,7 @@ function equipo27(t){
  const ini=n=>n.replace(/\./g,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  const col=teamColor(t);
  // Encabezado
- let h=v27bar()+`<section class="v27hero" style="--tc:${col}">
+ let h=v27bar()+`<section class="v27hero${t.color2?' two':''}" style="--tc:${col};--tc2:${t.color2||col}">
   <div class="v27crest">${crest(t.id)}</div>
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
    <span class="v27sub">Entrenador</span><b>${esc(t.dt||'Por cargar')}</b>${titleLine(t.id)}</div>
