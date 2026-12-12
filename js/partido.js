@@ -61,7 +61,7 @@ function partidoView(){
  const mid=fin||live?`<div class="pvs">${m.hg} - ${m.ag}</div><span class="mu">${fin?'Final':'En juego'}${m.pl!=null&&m.pv!=null?` · penales ${m.pl}-${m.pv}`:''}</span>`:`<div class="pvs vs">vs</div><span class="mu">${esc(m.time||'Por jugar')}</span>`;
  let h=`<div class="seg"><button onclick="goBack()">← Volver</button></div><div class="box"><h3>${esc(comp)}<span>${fin?'Resultado':live?'En vivo':'Previa'}</span></h3>
   <div class="pv">${side(a)}<div class="pvm">${mid}</div>${side(b)}</div>
-  <div class="ven">🏟 ${esc(T(a)?.stadium||'Estadio por confirmar')}${T(a)?.dt||T(b)?.dt?` · DT ${esc(T(a)?.dt||'—')} vs ${esc(T(b)?.dt||'—')}`:''}</div>`;
+  <div class="ven">🏟 ${esc(T(a)?.stadium||'Estadio por confirmar')}${T(a)?.dt&&T(b)?.dt?` · DT ${esc(T(a).dt)} vs ${esc(T(b).dt)}`:T(a)?.dt?` · DT ${esc(T(a).dt)} (${tn(a)})`:T(b)?.dt?` · DT ${esc(T(b).dt)} (${tn(b)})`:''}</div>`;
  // Eventos (jugado o en juego)
  if(fin||live){
   const ev=m.ev||[],who=e=>e.t==='OG'?e.team:anyP(e.p)?.team;

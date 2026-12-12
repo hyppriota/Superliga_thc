@@ -28,7 +28,7 @@ function equipo27(t){
  let h=`<section class="v27hero${isLight(col)?' light':''}" style="--tc:${col};--tc2:${t.color2||col}">
   <div class="v27crest">${crest(t.id)}</div>
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
-   <span class="v27sub">Entrenador</span><b>${esc(t.dt||'Por cargar')}</b>${titleLine(t.id)}</div>
+   ${t.dt?`<span class="v27sub">Entrenador</span><b>${esc(t.dt)}</b>`:''}${titleLine(t.id)}</div>
   ${kitStrip(t.id)?`<div class="v27kits">${kitStrip(t.id)}</div>`:''}
   <dl class="v27stats"><dt>Posición</dt><dd>${pos}º</dd><dt>Partidos</dt><dd>${me.pj}</dd><dt>Victorias</dt><dd>${me.g}</dd><dt>Goles</dt><dd>${me.gf}</dd></dl>
  </section>`;
