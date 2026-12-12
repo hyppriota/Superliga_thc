@@ -1,0 +1,65 @@
+/* ---- Diseño 2027 (en prueba) ----
+   Solo se ve con el interruptor encendido (link con v27=1, se recuerda en este navegador).
+   Con v27=0, o el botón "Volver al diseño actual", se apaga. En modo edición se usa siempre el diseño actual. */
+function v27(){try{return localStorage.getItem('v27')==='1'}catch(e){return false}}
+function setV27(on){try{on?localStorage.setItem('v27','1'):localStorage.removeItem('v27')}catch(e){}render()}
+const v27bar=()=>`<div class="v27bar"><span><b>Diseño 2027</b> · versión de prueba, solo la ves tú</span><button onclick="setV27(0)">Volver al diseño actual</button></div>`;
+function teamColor(t){if(t.color)return t.color;let h=0;for(const c of t.name)h+=c.charCodeAt(0);return`hsl(${h%360},55%,34%)`}
+const chipRes=(r,txt)=>`<span class="v27r ${r}">${txt}</span>`;
+
+function equipo27(t){
+ const all=teamMatches(t.id),next=all.filter(m=>m.status!=='fin').sort((a,b)=>matchRank(a)-matchRank(b)),last=all.filter(m=>m.status==='fin').sort(byRecent);
+ const st=standings(t.div),i=st.findIndex(r=>r.id===t.id),pos=i+1,me=st[i]||{pts:0,pj:0,g:0,gf:0};
+ const prev=posMoves(t.div)[t.id],mv=prev?prev-pos:0;
+ const res=m=>{const f=m.home===t.id?m.hg:m.ag,c=m.home===t.id?m.ag:m.hg;return f>c?'G':f<c?'P':'E'};
+ const riv=m=>m.home===t.id?m.away:m.home,lv=m=>m.home===t.id?'L':'V',lab=m=>m.cup?(FASE_NOM[m.fase]||m.fase):'Fecha '+m.round;
+ const pl=db.players.filter(p=>p.team===t.id);
+ const topBy=k=>pl.filter(p=>tot(p,k)>0).sort((a,b)=>tot(b,k)-tot(a,k)||a.name.localeCompare(b.name));
+ const lead=k=>{const L=topBy(k);if(!L.length)return null;const v=tot(L[0],k);return{names:L.filter(p=>tot(p,k)===v).map(p=>p.name),v}};
+ const ini=n=>n.replace(/\./g,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+ const col=teamColor(t);
+ // Encabezado
+ let h=v27bar()+`<section class="v27hero" style="--tc:${col}">
+  <div class="v27crest">${crest(t.id)}</div>
+  <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
+   <span class="v27sub">Entrenador</span><b>${esc(t.dt||'Por cargar')}</b>${titleLine(t.id)}</div>
+  <dl class="v27stats"><dt>Posición</dt><dd>${pos}º</dd><dt>Partidos</dt><dd>${me.pj}</dd><dt>Victorias</dt><dd>${me.g}</dd><dt>Goles</dt><dd>${me.gf}</dd></dl>
+ </section>
+ <nav class="v27tabs" aria-label="Secciones del equipo"><a href="javascript:void(0)" onclick="document.getElementById('v27-res').scrollIntoView({behavior:'smooth'})" class="on">Resumen</a><a href="javascript:void(0)" onclick="document.getElementById('v27-par').scrollIntoView({behavior:'smooth'})">Partidos</a><a href="javascript:void(0)" onclick="document.getElementById('v27-est').scrollIntoView({behavior:'smooth'})">Estadísticas</a><a href="javascript:void(0)" onclick="document.getElementById('v27-tra').scrollIntoView({behavior:'smooth'})">Trayectoria</a><a href="javascript:void(0)" onclick="document.getElementById('v27-pla').scrollIntoView({behavior:'smooth'})">Plantel</a></nav>`;
+ // Próximo partido · forma · clasificación
+ const nm=next[0];
+ const nmBox=nm?`<a class="v27next" href="#/partido?id=${nm.id}"><span class="v27vs">${tn(nm.home)} ${crest(nm.home)}<b>vs</b>${crest(nm.away)} ${tn(nm.away)}</span><span class="mu">${nm.cup?'Copa THC':DIVS[nm.div]} · ${lab(nm)} · ${esc(T(nm.home)?.stadium||'Estadio por confirmar')}</span></a>`:'<div class="empty">Sin partidos programados.</div>';
+ const f5=last.slice(0,5).reverse();
+ const forma=f5.map(m=>`<a class="v27fm" href="#/partido?id=${m.id}"><span class="mu">${lab(m)}</span>${crest(riv(m))}<span class="v27fmn">${tn(riv(m))} (${lv(m)})</span>${chipRes(res(m),`${m.hg}-${m.ag}`)}</a>`).join('')||'<div class="empty">Todavía no jugó.</div>';
+ const d=i>0?st[i-1].pts-me.pts:0,gap=i>0?(d?`a ${d} del ${i}º`:`igualado con el ${i}º`):st[1]?(me.pts-st[1].pts?`${me.pts-st[1].pts} sobre ${tn(st[1].id)}`:`igualado con ${tn(st[1].id)}`):'';
+ h+=`<div class="v27row" id="v27-res">
+  <div class="box v27c" style="flex:1 1 260px"><h3>Próximo partido</h3>${nmBox}</div>
+  <div class="box v27c" style="flex:2 1 420px"><h3>Forma del equipo<span>últimos 5</span></h3><div class="v27fms">${forma}</div></div>
+  <div class="box v27c" style="flex:1 1 200px"><h3>Clasificación<span><a href="#/tablas?div=${t.div}">Tabla →</a></span></h3><div class="v27pos"><b>${pos}º</b><span class="mu">${me.pts} pts${gap?' · '+gap:''}</span><span class="mu">${mv>0?`Subió ${mv} desde la fecha anterior`:mv<0?`Bajó ${-mv} desde la fecha anterior`:'Igual que la fecha anterior'}</span>${clinchTag(clinches(t.div)[t.id]||[])}</div></div>
+ </div>`;
+ // Tarjetas: goleador · MVP · asistencias
+ const card=(lbl,L,dark=true)=>`<div class="v27aw${dark?'':' soft'}"><span class="v27av" style="background:${col}">${L?esc(ini(L.names[0])):'—'}</span><div><span class="v27awl">${lbl}</span><b>${L?esc(L.names.join(' · ')):'Sin datos'}</b></div>${L?`<strong>${L.v}</strong>`:''}</div>`;
+ h+=`<div class="v27row">${card('Máximo goleador',lead('goals'))}${card('Más MVP',lead('mvp'))}${asistOn()?card('Más asistencias',lead('ast')):`<div class="v27aw soft"><span class="v27av dash">2027</span><div><span class="v27awl">Más asistencias</span><b>Desde la temporada 2027</b></div></div>`}</div>`;
+ // Partidos
+ const prow=m=>`<tr><td>${lab(m)}</td><td class="c">${lv(m)}</td><td><a href="#/equipos?team=${riv(m)}" class="v27t">${crest(riv(m))}${tn(riv(m))}</a></td><td class="mu hm">${esc(T(m.home)?.stadium||'—')}</td></tr>`;
+ const rrow=m=>`<tr><td>${lab(m)}</td><td class="c">${lv(m)}</td><td><a href="#/equipos?team=${riv(m)}" class="v27t">${crest(riv(m))}${tn(riv(m))}</a></td><td class="r"><a href="#/partido?id=${m.id}" class="v27s ${res(m)}">${m.hg}-${m.ag}</a></td></tr>`;
+ const mini=(lbl,k)=>{const L=topBy(k).slice(0,5);return `<div class="v27mini"><table><tr><th>${lbl}</th><th class="r"></th></tr>${L.map(p=>`<tr><td>${esc(p.name)}</td><td class="r"><b>${tot(p,k)}</b></td></tr>`).join('')||'<tr><td class="mu">Sin datos</td><td></td></tr>'}</table></div>`};
+ h+=`<div class="v27row" id="v27-par" style="align-items:flex-start">
+  <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px">
+   <div class="box v27c"><h3>Próximos partidos</h3><table class="v27tb"><tr><th>Fecha</th><th class="c">L/V</th><th>Rival</th><th class="hm">Estadio</th></tr>${next.slice(0,5).map(prow).join('')||'<tr><td colspan="4" class="mu">Sin partidos programados.</td></tr>'}</table></div>
+   <div class="box v27c"><h3>Resultados<span>${last.length} jugados</span></h3><table class="v27tb"><tr><th>Fecha</th><th class="c">L/V</th><th>Rival</th><th class="r">Res</th></tr>${last.slice(0,5).map(rrow).join('')||'<tr><td colspan="4" class="mu">Todavía no jugó.</td></tr>'}</table></div>
+   <div id="v27-tra">${teamTrajectoryBox(t.id)}</div>
+  </div>
+  <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px" id="v27-est">
+   <div class="box v27c"><h3>Estadísticas personales<span>temporada ${curYear()??''} · liga y copa</span></h3><div class="v27minis">${mini('Goles','goals')}${mini('MVP','mvp')}${mini('Amarillas','yc')}</div></div>
+   ${teamInsightsBox(t.id)}
+   <div class="box v27c"><h3>Estadio</h3><div class="v27std"><span>Nombre: <b>${esc(t.stadium||'Por cargar')}</b></span>${t.fed?`<span>Federación: <b>${esc(t.fed)}</b></span>`:''}</div>${kitStrip(t.id)}</div>
+  </div>
+ </div>`;
+ // Plantel por puesto
+ const grp=[['POR','Arqueros'],['DEF','Defensas'],['MED','Mediocampistas'],['DEL','Delanteros'],['','Sin puesto']];
+ const sq=grp.map(([k,l])=>{const ps=pl.filter(p=>(p.position||'')===k).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)return'';
+  return `<div class="v27grp">${l}</div><table class="v27tb"><tr><th>Jugador</th><th class="c">Goles</th><th class="c">MVP</th><th class="c">Amarillas</th></tr>${ps.map(p=>`<tr><td><span class="v27t"><span class="v27ini">${esc(ini(p.name))}</span>${esc(p.name)}${p.captain?' <span class="cbadge" title="Capitán">C</span>':''}</span></td><td class="c">${tot(p,'goals')}</td><td class="c">${tot(p,'mvp')}</td><td class="c">${tot(p,'yc')}</td></tr>`).join('')}</table>`}).join('');
+ h+=`<div class="box v27c" id="v27-pla"><h3>Plantel ${curYear()??''}<span>${pl.length} jugadores</span></h3>${sq||'<div class="empty">Sin jugadores cargados.</div>'}</div>`;
+ return h;
+}

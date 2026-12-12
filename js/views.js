@@ -126,6 +126,7 @@ const V={
  },
 
  equipo(t){
+  if(v27()&&!edit)return equipo27(t);
   const pl=db.players.filter(p=>p.team===t.id).sort((a,b)=>(POSORD[a.position]??4)-(POSORD[b.position]??4)||a.name.localeCompare(b.name));
   const all=teamMatches(t.id);
   const next=all.filter(m=>m.status!=='fin').sort((a,b)=>matchRank(a)-matchRank(b));

@@ -37,6 +37,7 @@ function hashToState(){
  S.formDir=p.get('forma')==='next'?'next':'prev';
  S.h2h=p.get('a')&&p.get('b')?{a:p.get('a'),b:p.get('b')}:null;
  S.mid=p.get('id');
+ if(p.get('v27')==='1'||p.get('v27')==='0'){try{p.get('v27')==='1'?localStorage.setItem('v27','1'):localStorage.removeItem('v27')}catch(e){}}
  if(S.view==='buscar')S.q=p.get('q')||'';
  S.evOpen=null;
 }
