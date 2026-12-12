@@ -358,6 +358,6 @@ a.h2hrow:hover b{text-decoration:underline}
 .v27av{background:#ffffff14}.v27av .cr,.v27av img.cr{width:40px;height:40px;margin:0;font-size:13px}
 .v27kits{align-self:flex-end;margin-bottom:-6px}
 .v27edit{margin:12px 0 0}.v27edit input:not([type=color]){flex:1;max-width:320px}
-.v27hero.strong{background:radial-gradient(150% 190% at 100% 0%,var(--tc2) 0%,color-mix(in oklab,var(--tc2) 85%,transparent) 26%,color-mix(in oklab,var(--tc2) 40%,transparent) 50%,transparent 72%),linear-gradient(110deg,color-mix(in oklab,var(--tc) 88%,#000),var(--tc) 50%,var(--tc))}
-.v27hero.light.strong{background:radial-gradient(150% 190% at 100% 0%,var(--tc2) 0%,color-mix(in oklab,var(--tc2) 85%,transparent) 26%,color-mix(in oklab,var(--tc2) 40%,transparent) 50%,transparent 72%),linear-gradient(110deg,color-mix(in oklab,var(--tc) 92%,#7a5a00),var(--tc) 50%,var(--tc))}
+.v27hero.strong{background:radial-gradient(130% 165% at 100% 0%,color-mix(in oklab,var(--tc2) 88%,transparent) 0%,color-mix(in oklab,var(--tc2) 62%,transparent) 22%,color-mix(in oklab,var(--tc2) 25%,transparent) 44%,transparent 64%),linear-gradient(110deg,color-mix(in oklab,var(--tc) 88%,#000),var(--tc) 50%,var(--tc))}
+.v27hero.light.strong{background:radial-gradient(130% 165% at 100% 0%,color-mix(in oklab,var(--tc2) 88%,transparent) 0%,color-mix(in oklab,var(--tc2) 62%,transparent) 22%,color-mix(in oklab,var(--tc2) 25%,transparent) 44%,transparent 64%),linear-gradient(110deg,color-mix(in oklab,var(--tc) 92%,#7a5a00),var(--tc) 50%,var(--tc))}
 .v27hero.strong.light .v27stats{background:#ffffff8c}
