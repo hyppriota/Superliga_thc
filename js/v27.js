@@ -44,8 +44,8 @@ function equipo27(t){
   <div class="box v27c" style="flex:1 1 200px"><h3>Clasificación<span><a href="#/tablas?div=${t.div}">Tabla →</a></span></h3><div class="v27pos"><b>${pos}º</b><span class="mu">${me.pts} pts${gap?' · '+gap:''}</span><span class="mu">${mv>0?`Subió ${mv} desde la fecha anterior`:mv<0?`Bajó ${-mv} desde la fecha anterior`:'Igual que la fecha anterior'}</span>${clinchTag(clinches(t.div)[t.id]||[])}</div></div>
  </div>`;
  // Tarjetas: goleador · MVP · asistencias
- const card=(lbl,L,dark=true)=>`<div class="v27aw${dark?'':' soft'}"><span class="v27av" style="background:${col}">${L?esc(ini(L.names[0])):'—'}</span><div><span class="v27awl">${lbl}</span><b>${L?esc(L.names.join(' · ')):'Sin datos'}</b></div>${L?`<strong>${L.v}</strong>`:''}</div>`;
- h+=`<div class="v27row">${card('Máximo goleador',lead('goals'))}${card('Más MVP',lead('mvp'))}${asistOn()?card('Más asistencias',lead('ast')):`<div class="v27aw soft"><span class="v27av dash">2027</span><div><span class="v27awl">Más asistencias</span><b>Desde la temporada 2027</b></div></div>`}</div>`;
+ const card=(lbl,L,dark=true)=>`<div class="v27aw${dark?'':' soft'}"><span class="v27av">${crest(t.id)}</span><div><span class="v27awl">${lbl}</span><b>${L?esc(L.names.join(' · ')):'Sin datos'}</b></div>${L?`<strong>${L.v}</strong>`:''}</div>`;
+ h+=`<div class="v27row">${card('Máximo goleador',lead('goals'))}${card('Más MVP',lead('mvp'))}${asistOn()?card('Más asistencias',lead('ast')):`<div class="v27aw soft"><span class="v27av">${crest(t.id)}</span><div><span class="v27awl">Más asistencias</span><b>Desde la temporada 2027</b></div></div>`}</div>`;
  // Partidos
  const prow=m=>`<tr><td>${lab(m)}</td><td class="c">${lv(m)}</td><td><a href="#/equipos?team=${riv(m)}" class="v27t">${crest(riv(m))}${tn(riv(m))}</a></td><td class="mu hm">${esc(T(m.home)?.stadium||'—')}</td></tr>`;
  const rrow=m=>`<tr><td>${lab(m)}</td><td class="c">${lv(m)}</td><td><a href="#/equipos?team=${riv(m)}" class="v27t">${crest(riv(m))}${tn(riv(m))}</a></td><td class="r"><a href="#/partido?id=${m.id}" class="v27s ${res(m)}">${m.hg}-${m.ag}</a></td></tr>`;
@@ -64,7 +64,7 @@ function equipo27(t){
  // Plantel por puesto
  const grp=[['POR','Arqueros'],['DEF','Defensas'],['MED','Mediocampistas'],['DEL','Delanteros'],['','Sin puesto']];
  const sq=grp.map(([k,l])=>{const ps=pl.filter(p=>(p.position||'')===k).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)return'';
-  return `<div class="v27grp">${l}</div><table class="v27tb"><tr><th>Jugador</th><th class="c">Goles</th><th class="c">MVP</th><th class="c">Amarillas</th></tr>${ps.map(p=>`<tr><td><span class="v27t"><span class="v27ini">${esc(ini(p.name))}</span>${esc(p.name)}${p.captain?' <span class="cbadge" title="Capitán">C</span>':''}</span></td><td class="c">${tot(p,'goals')}</td><td class="c">${tot(p,'mvp')}</td><td class="c">${tot(p,'yc')}</td></tr>`).join('')}</table>`}).join('');
+  return `<div class="v27grp">${l}</div><table class="v27tb"><tr><th>Jugador</th><th class="c">Goles</th><th class="c">MVP</th><th class="c">Amarillas</th></tr>${ps.map(p=>`<tr><td><span class="v27t">${esc(p.name)}${p.captain?' <span class="cbadge" title="Capitán">C</span>':''}</span></td><td class="c">${tot(p,'goals')}</td><td class="c">${tot(p,'mvp')}</td><td class="c">${tot(p,'yc')}</td></tr>`).join('')}</table>`}).join('');
  h+=`<div class="box v27c" id="v27-pla"><h3>Plantel ${curYear()??''}<span>${pl.length} jugadores</span></h3>${sq||'<div class="empty">Sin jugadores cargados.</div>'}</div>`;
  return h;
 }
