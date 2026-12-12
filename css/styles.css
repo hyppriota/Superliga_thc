@@ -353,3 +353,5 @@ a.h2hrow:hover b{text-decoration:underline}
 .v27ins>.box{margin:0 0 12px}
 .v27ins{margin-top:12px}
 .v27simg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.v27kits{align-self:center}.v27kits .tkits{margin:0;padding:0;border:0;background:none;justify-content:flex-end}
+@media(max-width:600px){.v27kits{flex:1 1 100%}.v27kits .tkits{justify-content:flex-start}}

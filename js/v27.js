@@ -28,6 +28,7 @@ function equipo27(t){
   <div class="v27crest">${crest(t.id)}</div>
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
    <span class="v27sub">Entrenador</span><b>${esc(t.dt||'Por cargar')}</b>${titleLine(t.id)}</div>
+  ${kitStrip(t.id)?`<div class="v27kits">${kitStrip(t.id)}</div>`:''}
   <dl class="v27stats"><dt>Posición</dt><dd>${pos}º</dd><dt>Partidos</dt><dd>${me.pj}</dd><dt>Victorias</dt><dd>${me.g}</dd><dt>Goles</dt><dd>${me.gf}</dd></dl>
  </section>`;
  // Próximo partido · forma · clasificación
@@ -57,7 +58,7 @@ function equipo27(t){
   </div>
   <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px" id="v27-est">
    <div class="box v27c"><h3>Estadísticas personales<span>temporada ${curYear()??''} · liga y copa</span></h3><div class="v27minis">${mini('Goles','goals')}${mini('MVP','mvp')}${mini('Amarillas','yc')}</div></div>
-   <div class="box v27c"><h3>Estadio</h3>${stadiumImg(t.id)}<div class="v27std"><span>Nombre: <b>${esc(t.stadium||'Por cargar')}</b></span>${t.fed?`<span>Federación: <b>${esc(t.fed)}</b></span>`:''}</div>${kitStrip(t.id)}</div>
+   <div class="box v27c"><h3>Estadio</h3>${stadiumImg(t.id)}<div class="v27std"><span>Nombre: <b>${esc(t.stadium||'Por cargar')}</b></span>${t.fed?`<span>Federación: <b>${esc(t.fed)}</b></span>`:''}</div></div>
   </div>
  </div>`;
  // Plantel por puesto
