@@ -38,6 +38,11 @@ function equipo27(t){
  const f5=last.slice(0,5).reverse();
  const forma=f5.map(m=>`<a class="v27fm" href="#/partido?id=${m.id}"><span class="mu">${lab(m)}</span>${crest(riv(m))}<span class="v27fmn">${tn(riv(m))} (${lv(m)})</span>${chipRes(res(m),`${m.hg}-${m.ag}`)}</a>`).join('')||'<div class="empty">Todavía no jugó.</div>';
  const d=i>0?st[i-1].pts-me.pts:0,gap=i>0?(d?`a ${d} del ${i}º`:`igualado con el ${i}º`):st[1]?(me.pts-st[1].pts?`${me.pts-st[1].pts} sobre ${tn(st[1].id)}`:`igualado con ${tn(st[1].id)}`):'';
+ if(edit)h+=`<div class="box v27c v27edit"><h3>Editar equipo</h3>
+  <div class="rw"><span class="mu">DT</span><input value="${esc(t.dt||'')}" placeholder="DT" onchange="setTF('${t.id}','dt',this.value)"></div>
+  <div class="rw"><span class="mu">Estadio</span><input value="${esc(t.stadium||'')}" placeholder="Estadio" onchange="setTF('${t.id}','stadium',this.value)"></div>
+  <div class="rw"><span class="mu">Colores</span><span style="display:flex;gap:8px;align-items:center"><input type="color" value="${esc(t.color||'#0f1b2d')}" onchange="setTF('${t.id}','color',this.value)" aria-label="Color principal del equipo"><span class="mu" style="font-size:12px">principal</span><input type="color" value="${esc(t.color2||t.color||'#0f1b2d')}" onchange="setTF('${t.id}','color2',this.value)" aria-label="Color secundario del equipo"><span class="mu" style="font-size:12px">secundario</span></span></div>
+  <div class="lg">Solo lo ven los editores. La posición, el capitán y quitar jugadores están en el plantel, más abajo.</div></div>`;
  h+=`<div id="v27-res" class="v27ins">${teamInsightsBox(t.id)}</div>`;
  h+=`<div class="v27row">
   <div class="box v27c" style="flex:1 1 260px"><h3>Próximo partido</h3>${nmBox}</div>
@@ -65,7 +70,7 @@ function equipo27(t){
  // Plantel por puesto
  const grp=[['POR','Arqueros'],['DEF','Defensas'],['MED','Mediocampistas'],['DEL','Delanteros'],['','Sin puesto']];
  const sq=grp.map(([k,l])=>{const ps=pl.filter(p=>(p.position||'')===k).sort((a,b)=>a.name.localeCompare(b.name));if(!ps.length)return'';
-  return `<div class="v27grp">${l}</div><table class="v27tb"><tr><th>Jugador</th><th class="c">Goles</th><th class="c">MVP</th><th class="c">Amarillas</th></tr>${ps.map(p=>`<tr><td><span class="v27t">${esc(p.name)}${p.captain?' <span class="cbadge" title="Capitán">C</span>':''}</span></td><td class="c">${tot(p,'goals')}</td><td class="c">${tot(p,'mvp')}</td><td class="c">${tot(p,'yc')}</td></tr>`).join('')}</table>`}).join('');
+  return `<div class="v27grp">${l}</div><table class="v27tb"><tr><th>Jugador</th><th class="c">Goles</th><th class="c">MVP</th><th class="c">Amarillas</th></tr>${ps.map(p=>`<tr><td><span class="v27t">${edit?`<select class="posel" aria-label="Posición" onchange="setPos('${p.id}',this.value)">${['','POR','DEF','MED','DEL'].map(v=>`<option value="${v}" ${(p.position||'')===v?'selected':''}>${v||'—'}</option>`).join('')}</select>`:''}${esc(p.name)}${p.captain?' <span class="cbadge" title="Capitán">C</span>':''}${edit?` <button class="cbtn ${p.captain?'on':''}" title="Marcar como capitán" onclick="setCaptain('${p.id}')">C</button> <a class="x" onclick="del('players','${p.id}')" title="Quitar jugador">✕</a>`:''}</span></td><td class="c">${tot(p,'goals')}</td><td class="c">${tot(p,'mvp')}</td><td class="c">${tot(p,'yc')}</td></tr>`).join('')}</table>`}).join('');
  h+=`<div class="box v27c" id="v27-pla"><h3>Plantel ${curYear()??''}<span>${pl.length} jugadores</span></h3>${sq||'<div class="empty">Sin jugadores cargados.</div>'}</div>`;
  return h;
 }

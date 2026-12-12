@@ -357,3 +357,4 @@ a.h2hrow:hover b{text-decoration:underline}
 @media(max-width:600px){.v27kits{flex:1 1 100%}.v27kits .tkits{justify-content:flex-start}}
 .v27av{background:#ffffff14}.v27av .cr,.v27av img.cr{width:40px;height:40px;margin:0;font-size:13px}
 .v27kits{align-self:flex-end;margin-bottom:-6px}
+.v27edit{margin:12px 0 0}.v27edit input:not([type=color]){flex:1;max-width:320px}
