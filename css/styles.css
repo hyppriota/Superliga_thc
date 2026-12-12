@@ -351,3 +351,4 @@ a.h2hrow:hover b{text-decoration:underline}
 @media(max-width:600px){.v27hero{padding:16px}.v27crest .cr,.v27crest img.cr{width:72px;height:72px}.v27stats{flex:1 1 100%}.v27tb .hm{display:none}}
 .v27ins>.box{margin:0 0 12px}
 .v27ins{margin-top:12px}
+.v27simg{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}

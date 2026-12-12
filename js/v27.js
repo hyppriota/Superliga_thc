@@ -5,6 +5,9 @@ function v27(){try{return localStorage.getItem('v27')==='1'}catch(e){return fals
 function setV27(on){try{on?localStorage.setItem('v27','1'):localStorage.removeItem('v27')}catch(e){}render()}
 const v27bar=()=>`<div class="v27bar"><span><b>Diseño 2027</b> · versión de prueba, solo la ves tú</span><button onclick="setV27(0)">Volver al diseño actual</button></div>`;
 function teamColor(t){if(t.color)return t.color;let h=0;for(const c of t.name)h+=c.charCodeAt(0);return`hsl(${h%360},55%,34%)`}
+/* Fotos de estadios (en assets/estadios/<id del equipo>.webp). */
+const STADIUM_IMG={thc9:'assets/estadios/thc9.webp'};
+const stadiumImg=id=>STADIUM_IMG[id]?`<img class="v27simg" src="${STADIUM_IMG[id]}" alt="Estadio ${esc(T(id)?.stadium||'')}" loading="lazy">`:'';
 const chipRes=(r,txt)=>`<span class="v27r ${r}">${txt}</span>`;
 
 function equipo27(t){
@@ -52,7 +55,7 @@ function equipo27(t){
   </div>
   <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px" id="v27-est">
    <div class="box v27c"><h3>Estadísticas personales<span>temporada ${curYear()??''} · liga y copa</span></h3><div class="v27minis">${mini('Goles','goals')}${mini('MVP','mvp')}${mini('Amarillas','yc')}</div></div>
-   <div class="box v27c"><h3>Estadio</h3><div class="v27std"><span>Nombre: <b>${esc(t.stadium||'Por cargar')}</b></span>${t.fed?`<span>Federación: <b>${esc(t.fed)}</b></span>`:''}</div>${kitStrip(t.id)}</div>
+   <div class="box v27c"><h3>Estadio</h3>${stadiumImg(t.id)}<div class="v27std"><span>Nombre: <b>${esc(t.stadium||'Por cargar')}</b></span>${t.fed?`<span>Federación: <b>${esc(t.fed)}</b></span>`:''}</div>${kitStrip(t.id)}</div>
   </div>
  </div>`;
  // Plantel por puesto
