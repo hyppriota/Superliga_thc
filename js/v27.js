@@ -24,8 +24,7 @@ function equipo27(t){
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
    <span class="v27sub">Entrenador</span><b>${esc(t.dt||'Por cargar')}</b>${titleLine(t.id)}</div>
   <dl class="v27stats"><dt>Posición</dt><dd>${pos}º</dd><dt>Partidos</dt><dd>${me.pj}</dd><dt>Victorias</dt><dd>${me.g}</dd><dt>Goles</dt><dd>${me.gf}</dd></dl>
- </section>
- <nav class="v27tabs" aria-label="Secciones del equipo"><a href="javascript:void(0)" onclick="document.getElementById('v27-res').scrollIntoView({behavior:'smooth'})" class="on">Resumen</a><a href="javascript:void(0)" onclick="document.getElementById('v27-par').scrollIntoView({behavior:'smooth'})">Partidos</a><a href="javascript:void(0)" onclick="document.getElementById('v27-est').scrollIntoView({behavior:'smooth'})">Estadísticas</a><a href="javascript:void(0)" onclick="document.getElementById('v27-tra').scrollIntoView({behavior:'smooth'})">Trayectoria</a><a href="javascript:void(0)" onclick="document.getElementById('v27-pla').scrollIntoView({behavior:'smooth'})">Plantel</a></nav>`;
+ </section>`;
  // Próximo partido · forma · clasificación
  const nm=next[0];
  const nmBox=nm?`<a class="v27next" href="#/partido?id=${nm.id}"><span class="v27vs">${tn(nm.home)} ${crest(nm.home)}<b>vs</b>${crest(nm.away)} ${tn(nm.away)}</span><span class="mu">${nm.cup?'Copa THC':DIVS[nm.div]} · ${lab(nm)} · ${esc(T(nm.home)?.stadium||'Estadio por confirmar')}</span></a>`:'<div class="empty">Sin partidos programados.</div>';
