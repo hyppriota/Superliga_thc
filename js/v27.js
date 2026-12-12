@@ -11,8 +11,6 @@ const STADIUM_IMG={thc9:'assets/estadios/thc9.webp',thc16:'assets/estadios/thc16
 const stadiumImg=id=>STADIUM_IMG[id]?`<img class="v27simg" src="${STADIUM_IMG[id]}" alt="Estadio ${esc(T(id)?.stadium||'')}" loading="lazy">`:'';
 /* ¿Color claro? (para usar texto oscuro encima) */
 function isLight(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165}
-/* Equipos con el color secundario más visible (en prueba). */
-const STRONG2=new Set(['thc15']);
 const chipRes=(r,txt)=>`<span class="v27r ${r}">${txt}</span>`;
 
 function equipo27(t){
@@ -27,7 +25,7 @@ function equipo27(t){
  const ini=n=>n.replace(/\./g,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  const col=teamColor(t);
  // Encabezado
- let h=`<section class="v27hero${isLight(col)?' light':''}${STRONG2.has(t.id)?' strong':''}" style="--tc:${col};--tc2:${t.color2||col}">
+ let h=`<section class="v27hero${isLight(col)?' light':''} strong" style="--tc:${col};--tc2:${t.color2||col}">
   <div class="v27crest">${crest(t.id)}</div>
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
    ${t.dt?`<span class="v27sub">Entrenador</span><b>${esc(t.dt)}</b>`:''}${titleLine(t.id)}</div>
