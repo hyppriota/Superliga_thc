@@ -58,18 +58,16 @@ const Data={
   const kits=Promise.resolve().then(()=>sb.from('camisetas').select('*')).catch(()=>({data:[]}));
   const tits=Promise.resolve().then(()=>sb.from('titulos').select('*')).catch(()=>({data:[]}));
   const recs=Promise.resolve().then(()=>sb.from('records').select('*')).catch(()=>({data:[]}));
-  const prem=Promise.resolve().then(()=>sb.from('premios').select('*')).catch(()=>({data:[]}));
-  const ideal=Promise.resolve().then(()=>sb.from('equipo_ideal').select('*')).catch(()=>({data:[]}));
-  const[se,t,p,m,cp,cm,ks,ts,rs,pr,ei]=await Promise.all([
+  const[se,t,p,m,cp,cm,ks,ts,rs]=await Promise.all([
    sb.from('temporadas').select('*'),sb.from('teams').select('*'),sb.from('players').select('*'),
-   sb.from('matches').select('*'),sb.from('cup_players').select('*'),sb.from('cup_matches').select('*'),kits,tits,recs,prem,ideal]);
+   sb.from('matches').select('*'),sb.from('cup_players').select('*'),sb.from('cup_matches').select('*'),kits,tits,recs]);
   const err=se.error||t.error||p.error||m.error||cp.error||cm.error;
   if(err)throw err;
   if(!t.data.length)throw new Error('La base de datos no tiene equipos cargados.');
   const cur=se.data.find(s=>s.is_current)||se.data[0];
   SEASON_ID=cur?cur.id:null;
   const d={temporadas:se.data,teams:t.data,players:p.data.map(fromDbPlayer),matches:m.data.map(fromDbMatch),
-   cup:cm.data.map(fromDbCup),cupPlayers:cp.data.map(fromDbPlayer),camisetas:(ks&&!ks.error&&ks.data)||[],titulos:(ts&&!ts.error&&ts.data)||[],records:(rs&&!rs.error&&rs.data)||[],premios:(pr&&!pr.error&&pr.data)||[],ideal:(ei&&!ei.error&&ei.data)||[]};
+   cup:cm.data.map(fromDbCup),cupPlayers:cp.data.map(fromDbPlayer),camisetas:(ks&&!ks.error&&ks.data)||[],titulos:(ts&&!ts.error&&ts.data)||[],records:(rs&&!rs.error&&rs.data)||[]};
   this.takeSnapshot(d);
   return d;
  },
@@ -82,15 +80,6 @@ const Data={
   const{error}=await sb.from('records').upsert(ch.map(r=>({...r,updated_at:new Date().toISOString()})));
   if(error){console.warn('records',error);return[]}
   return ch;
- },
-
- /* Cierre de temporada (solo editores): premios y equipo ideal de una liga y año.
-    Reemplaza lo guardado para ese año y liga por lo elegido ahora. */
- async saveCierre(year,div,premios,ideal){
-  const r1=await sb.from('premios').delete().eq('temporada',year).eq('div',div);if(r1.error)throw r1.error;
-  if(premios.length){const r=await sb.from('premios').insert(premios);if(r.error)throw r.error}
-  const r2=await sb.from('equipo_ideal').delete().eq('temporada',year).eq('div',div);if(r2.error)throw r2.error;
-  if(ideal.length){const r=await sb.from('equipo_ideal').insert(ideal);if(r.error)throw r.error}
  },
 
  takeSnapshot(d){
