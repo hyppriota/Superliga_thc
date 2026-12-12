@@ -32,7 +32,8 @@ function equipo27(t){
  const f5=last.slice(0,5).reverse();
  const forma=f5.map(m=>`<a class="v27fm" href="#/partido?id=${m.id}"><span class="mu">${lab(m)}</span>${crest(riv(m))}<span class="v27fmn">${tn(riv(m))} (${lv(m)})</span>${chipRes(res(m),`${m.hg}-${m.ag}`)}</a>`).join('')||'<div class="empty">Todavía no jugó.</div>';
  const d=i>0?st[i-1].pts-me.pts:0,gap=i>0?(d?`a ${d} del ${i}º`:`igualado con el ${i}º`):st[1]?(me.pts-st[1].pts?`${me.pts-st[1].pts} sobre ${tn(st[1].id)}`:`igualado con ${tn(st[1].id)}`):'';
- h+=`<div class="v27row" id="v27-res">
+ h+=`<div id="v27-res" class="v27ins">${teamInsightsBox(t.id)}</div>`;
+ h+=`<div class="v27row">
   <div class="box v27c" style="flex:1 1 260px"><h3>Próximo partido</h3>${nmBox}</div>
   <div class="box v27c" style="flex:2 1 420px"><h3>Forma del equipo<span>últimos 5</span></h3><div class="v27fms">${forma}</div></div>
   <div class="box v27c" style="flex:1 1 200px"><h3>Clasificación<span><a href="#/tablas?div=${t.div}">Tabla →</a></span></h3><div class="v27pos"><b>${pos}º</b><span class="mu">${me.pts} pts${gap?' · '+gap:''}</span><span class="mu">${mv>0?`Subió ${mv} desde la fecha anterior`:mv<0?`Bajó ${-mv} desde la fecha anterior`:'Igual que la fecha anterior'}</span>${clinchTag(clinches(t.div)[t.id]||[])}</div></div>
@@ -52,7 +53,6 @@ function equipo27(t){
   </div>
   <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px" id="v27-est">
    <div class="box v27c"><h3>Estadísticas personales<span>temporada ${curYear()??''} · liga y copa</span></h3><div class="v27minis">${mini('Goles','goals')}${mini('MVP','mvp')}${mini('Amarillas','yc')}</div></div>
-   ${teamInsightsBox(t.id)}
    <div class="box v27c"><h3>Estadio</h3><div class="v27std"><span>Nombre: <b>${esc(t.stadium||'Por cargar')}</b></span>${t.fed?`<span>Federación: <b>${esc(t.fed)}</b></span>`:''}</div>${kitStrip(t.id)}</div>
   </div>
  </div>`;

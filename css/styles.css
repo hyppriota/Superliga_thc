@@ -349,3 +349,4 @@ a.h2hrow:hover b{text-decoration:underline}
 .v27grp{background:var(--hd);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px}
 .v27ini{width:26px;height:26px;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:var(--mu)}
 @media(max-width:600px){.v27hero{padding:16px}.v27crest .cr,.v27crest img.cr{width:72px;height:72px}.v27stats{flex:1 1 100%}.v27tb .hm{display:none}}
+.v27ins>.box{margin:0 0 12px}
