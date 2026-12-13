@@ -144,6 +144,7 @@ const findM=id=>db.matches.find(x=>x.id===id)||db.cup.find(x=>x.id===id);
 function upd(id,k,v){
  const m=findM(id);if(!m)return;
  const kickoff=k==='status'&&v==='vivo'&&m.status!=='vivo';
+ if(kickoff&&S.evShut===id)S.evShut=null;
  const finish=k==='status'&&v==='fin'&&m.status!=='fin';
  // Momento en que se finaliza: define el orden real (último partido, forma del equipo)
  if(k==='status'){if(v==='fin'&&m.status!=='fin')m.fin_at=new Date().toISOString();else if(v!=='fin')m.fin_at=null}
@@ -182,7 +183,9 @@ function setPos(id,v){const p=db.players.find(x=>x.id===id);if(!p)return;p.posit
 function setTF(id,k,v){const t=T(id);if(!t)return;t[k]=v.trim()||null;commit(k==='dt'?'DT cambiado':k==='stadium'?'Estadio cambiado':(k==='color'||k==='color2')?'Color cambiado':'Cambio guardado')}
 function bumpDone(id,isCup,delta){const p=(isCup?db.cupPlayers:db.players).find(x=>x.id===id);if(!p)return;p.suspDone=Math.max(0,(p.suspDone||0)+delta);commit(delta>0?`Suspensión de ${p.name} cumplida`:`Suspensión de ${p.name} restaurada`)}
 
-function toggleEv(id){S.evOpen=S.evOpen===id?null:id;render()}
+/* Editor de eventos: se abre solo cuando el partido pasa a "En juego"; el botón Eventos lo abre y cierra. */
+function evIsOpen(m){return S.evOpen===m.id||(m.status==='vivo'&&S.evShut!==m.id)}
+function toggleEv(id){const m=findM(id);if(m&&evIsOpen(m)){S.evOpen=null;S.evShut=id}else{S.evOpen=id;S.evShut=null}render()}
 /* El marcador sigue a los goles cargados mientras estén "en sintonía": si el marcador
    coincidía con los goles antes del cambio, se actualiza solo. Si lo escribiste a mano
    distinto, no se toca (y el editor muestra el aviso de diferencia). */
