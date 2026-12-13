@@ -83,13 +83,13 @@ function partido27(){
  const comp=m.cup?`Copa THC · ${FASE_NOM[m.fase]||m.fase}${m.leg===2?' · Vuelta':m.leg===3?' · Tercer partido':cupLeg(m.llave,2)?' · Ida':''}`:`${DIVS[m.div]} · Fecha ${m.round}`;
  const st=!m.cup?standings(m.div,fin?m.round:undefined):[],pos=id=>st.findIndex(r=>r.id===id)+1,row=id=>st.find(r=>r.id===id);
  const ca=teamColor(A),cb=teamColor(B);
- const side=(id,right)=>`<a href="#/equipos?team=${id}" class="p27team${right?' r':''}${isLight(teamColor(T(id)))?' lt':''}">${right?'':`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}</span>`}${crest(id)}${right?`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}</span>`:''}</a>`;
+ const side=(id,right)=>`<a href="#/equipos?team=${id}" class="p27team${right?' r':''}${isLight(teamColor(T(id)))?' lt':''}">${right?'':`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}${T(id)?.dt?`<span class="p27dt">DT ${esc(T(id).dt)}</span>`:''}</span>`}${crest(id)}${right?`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}${T(id)?.dt?`<span class="p27dt">DT ${esc(T(id).dt)}</span>`:''}</span>`:''}</a>`;
  const mid=fin||live?`<div class="p27sc">${m.hg} - ${m.ag}</div><span>${fin?'Final':'En juego'}${m.pl!=null&&m.pv!=null?` · penales ${m.pl}-${m.pv}`:''}</span>`:`<div class="p27sc vs">vs</div><span>${esc(m.time||'Por jugar')}</span>`;
  const dts=A?.dt&&B?.dt?` · DT ${esc(A.dt)} vs ${esc(B.dt)}`:'';
  let h=`<section class="p27hero" style="--ca:${ca};--cb:${cb}">
   <button class="p27back" onclick="goBack()">← Volver · ${esc(comp)}</button>
   <div class="p27row">${side(a)}<div class="p27mid">${mid}</div>${side(b,true)}</div>
-  <div class="p27ven">${esc(A?.stadium||'Estadio por confirmar')}${dts}</div></section>`;
+  <div class="p27ven">${esc(A?.stadium||'Estadio por confirmar')}</div></section>`;
  // Edición en la misma ficha (solo editores)
  if(edit)h+=`<div class="box v27c p27edit"><h3>Editar partido<span>marcador, estado y eventos</span></h3>${matchEd(db.matches.find(x=>x.id===m.id)||(db.cup||[]).find(x=>x.id===m.id))}</div>`;
  // Eventos
