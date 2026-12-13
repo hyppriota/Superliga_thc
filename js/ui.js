@@ -83,10 +83,9 @@ function evEditor(m){
   ${warn}${warnM}<div class="qe-list"><b style="font-size:12px">Cargado en este partido</b>${list}</div></div>`;
 }
 
-function mrow(m){
- const st=m.status,lab=st==='fin'?'Final':st==='vivo'?'En juego':(m.time||'—');
- let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Ficha del partido" onclick="goPartido('${m.id}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':h2hLine(m)}`;
- if(edit){
+/* Controles de edición de un partido (marcador, estado, hora, eventos). */
+function matchEd(m,evOpen){
+ let h='';
   const opts=sel=>'<option value="">Por definir</option>'+db.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   h+=(m.status==='vivo'?suspLine(m):'')+`<div class="ed">
   ${m.llave?`<select onchange="upd('${m.id}','home',this.value)">${opts(m.home)}</select><select onchange="upd('${m.id}','away',this.value)">${opts(m.away)}</select>`:''}
@@ -94,8 +93,13 @@ function mrow(m){
   ${(m.llave&&(m.leg===3||m.fase==='FINAL'))?`<span class="mu" style="font-size:11px">Penales (si empató):</span><input type="number" min="0" placeholder="Local" style="width:52px" value="${m.pl??''}" onchange="upd('${m.id}','pl',this.value)"><input type="number" min="0" placeholder="Visita" style="width:52px" value="${m.pv??''}" onchange="upd('${m.id}','pv',this.value)">`:''}
   <select onchange="upd('${m.id}','status',this.value)">${[['prox','Próximo'],['vivo','En juego'],['fin','Finalizado']].map(([v,l])=>`<option value="${v}" ${m.status===v?'selected':''}>${l}</option>`).join('')}</select>
   <input placeholder="Hora" size="8" value="${esc(m.time||'')}" onchange="upd('${m.id}','time',this.value)">
-  <button onclick="toggleEv('${m.id}')">Eventos</button><button class="x" onclick="del('${m.llave?'cup':'matches'}','${m.id}')">Eliminar</button></div>`+(S.evOpen===m.id?evEditor(m):'');
- }
+  <button onclick="toggleEv('${m.id}')">Eventos</button><button class="x" onclick="del('${m.llave?'cup':'matches'}','${m.id}')">Eliminar</button></div>`+(evOpen||S.evOpen===m.id?evEditor(m):'');
+ return h;
+}
+function mrow(m){
+ const st=m.status,lab=st==='fin'?'Final':st==='vivo'?'En juego':(m.time||'—');
+ let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Ficha del partido" onclick="goPartido('${m.id}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':h2hLine(m)}`;
+ if(edit)h+=matchEd(m);
  return h;
 }
 

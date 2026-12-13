@@ -399,3 +399,4 @@ a.h2hrow:hover b{text-decoration:underline}
 .p27gol span{display:inline-flex;align-items:center;gap:8px}.p27gol .cr,.p27gol img.cr{width:22px;height:22px;margin:0;font-size:8px}
 .v27hero{position:relative;overflow:hidden}.v27hero>*{position:relative}.v27c3{position:absolute!important;inset:0;pointer-events:none;background:radial-gradient(70% 90% at 100% 100%,color-mix(in oklab,var(--tc3) 75%,transparent) 0%,color-mix(in oklab,var(--tc3) 30%,transparent) 40%,transparent 70%)}
 .v27tb td{text-align:left}.v27tb td.c,.v27tb th.c{text-align:center}.v27tb td.r,.v27tb th.r{text-align:right}.p27tab td:nth-child(2){width:18px;padding:0 2px}
+.p27back{background:none;border:0;cursor:pointer;font:inherit}.p27edit{margin:0 0 12px}.p27edit .ed{padding:10px 12px}

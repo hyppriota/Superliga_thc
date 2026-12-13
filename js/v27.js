@@ -87,9 +87,11 @@ function partido27(){
  const mid=fin||live?`<div class="p27sc">${m.hg} - ${m.ag}</div><span>${fin?'Final':'En juego'}${m.pl!=null&&m.pv!=null?` · penales ${m.pl}-${m.pv}`:''}</span>`:`<div class="p27sc vs">vs</div><span>${esc(m.time||'Por jugar')}</span>`;
  const dts=A?.dt&&B?.dt?` · DT ${esc(A.dt)} vs ${esc(B.dt)}`:'';
  let h=`<section class="p27hero" style="--ca:${ca};--cb:${cb}">
-  <a class="p27back" href="${m.cup?'#/copa':`#/fixture?div=${m.div}&round=${m.round}`}">← ${esc(comp)}</a>
+  <button class="p27back" onclick="goBack()">← Volver · ${esc(comp)}</button>
   <div class="p27row">${side(a)}<div class="p27mid">${mid}</div>${side(b,true)}</div>
   <div class="p27ven">${esc(A?.stadium||'Estadio por confirmar')}${dts}</div></section>`;
+ // Edición en la misma ficha (solo editores)
+ if(edit)h+=`<div class="box v27c p27edit"><h3>Editar partido<span>marcador, estado y eventos</span></h3>${matchEd(db.matches.find(x=>x.id===m.id)||(db.cup||[]).find(x=>x.id===m.id),true)}</div>`;
  // Eventos
  if(fin||live){
   const ev=m.ev||[],who=e=>e.t==='OG'?e.team:anyP(e.p)?.team;

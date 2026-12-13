@@ -59,7 +59,7 @@ function go(v,extra,opts={}){if(extra)Object.assign(S,extra);S.view=v;navigate(s
 function goBack(){
  if(historyOK&&(history.state?.d||0)>0)return history.back();
  const prev=ownStack.pop();
- if(prev){curHash=prev.hash;hashToState();render();scrollTo(0,prev.y)}else go('equipos',{team:null},{replace:true});
+ if(prev){curHash=prev.hash;hashToState();render();scrollTo(0,prev.y)}else go('tablas',{},{replace:true});
 }
 function goH2H(a,b){go('h2h',{h2h:{a,b}})}
 addEventListener('popstate',e=>{if(!loaded)return;curHash=location.hash;hashToState();render();scrollTo(0,e.state?.y||0)});
