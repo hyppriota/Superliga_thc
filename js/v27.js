@@ -25,7 +25,7 @@ function equipo27(t){
  const ini=n=>n.replace(/\./g,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
  const col=teamColor(t);
  // Encabezado
- let h=`<section class="v27hero${isLight(col)?' light':''} strong" style="--tc:${col};--tc2:${t.color2||col}">
+ let h=`<section class="v27hero${isLight(col)?' light':''} strong" style="--tc:${col};--tc2:${t.color2||col}${t.color3?`;--tc3:${t.color3}`:''}">${t.color3?'<i class="v27c3"></i>':''}
   <div class="v27crest">${crest(t.id)}</div>
   <div class="v27id"><span class="v27sub">${esc(t.fed||DIVS[t.div])}${t.stadium?' · '+esc(t.stadium):''}</span><h1>${esc(t.name)}</h1>
    ${t.dt?`<span class="v27sub">Entrenador</span><b>${esc(t.dt)}</b>`:''}${titleLine(t.id)}</div>
@@ -131,14 +131,20 @@ function partido27(){
   const L=[['Posición',pos(a)+'º',pos(b)+'º',pos(a)<pos(b)?'a':pos(b)<pos(a)?'b':''],['Puntos',ra.pts,rb.pts,ra.pts>rb.pts?'a':rb.pts>ra.pts?'b':''],['Victorias',ra.g,rb.g,ra.g>rb.g?'a':rb.g>ra.g?'b':''],['Empates',ra.e,rb.e,''],['Derrotas',ra.p,rb.p,ra.p<rb.p?'a':rb.p<ra.p?'b':''],['Goles a favor',ra.gf,rb.gf,ra.gf>rb.gf?'a':rb.gf>ra.gf?'b':''],['Goles en contra',ra.gc,rb.gc,ra.gc<rb.gc?'a':rb.gc<ra.gc?'b':'']];
   comp2=`<div class="box v27c"><h3>La temporada hasta ahora</h3><table class="p27cmp">${L.map(([l,x,y,w])=>`<tr><td class="${w==='a'?'w':''}" style="--c:${ca}">${x}</td><td class="mu">${l}</td><td class="${w==='b'?'w':''} r" style="--c:${cb}">${y}</td></tr>`).join('')}</table></div>`}
  let tabla='';
- if(st.length){const ids=new Set([a,b]),keep=st.map((r,i)=>({...r,p:i+1})).filter(r=>r.p<=3||ids.has(r.id)||Math.abs(r.p-pos(a))<=1||Math.abs(r.p-pos(b))<=1);
-  tabla=`<div class="box v27c"><h3 style="justify-content:center">Tabla</h3><table class="v27tb">${keep.map(r=>`<tr class="${ids.has(r.id)?'p27hl':''}"><td class="c"><b>${r.p}</b></td><td><a class="v27t" href="#/equipos?team=${r.id}">${crest(r.id)}${tn(r.id)}</a></td><td class="c">${r.pts}</td></tr>`).join('')}</table><a class="p27more" href="#/tablas?div=${m.div}">Tabla completa →</a></div>`}
- h+=`<div class="v27row" style="align-items:flex-start"><div style="flex:1 1 340px;min-width:0">${h2h}</div><div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px">${forma}${comp2}</div>${tabla?`<div style="flex:1 1 260px;min-width:0">${tabla}</div>`:''}</div>`;
- // Goleadores, suspendidos, estadio
+ if(st.length){const ids=new Set([a,b]),n=st.length,R=RELEG[m.div]||0,UP=m.div==='sl2'?3:0,mvs=fin?{}:posMoves(m.div);
+  const zc=p=>p===1?'z-l':UP&&p<=UP?'z-a':R&&p>n-R?'z-d':'';
+  const keep=st.map((r,i)=>({...r,p:i+1})).filter(r=>r.p<=3||ids.has(r.id)||Math.abs(r.p-pos(a))<=1||Math.abs(r.p-pos(b))<=1||(R&&r.p===n-R));
+  let lastP=0;
+  const rowsH=keep.map(r=>{const gap=r.p-lastP>1?`<tr class="p27gap"><td colspan="6">···</td></tr>`:'';lastP=r.p;const mv=mvs[r.id]?mvs[r.id]-r.p:0;
+   return gap+`<tr class="${ids.has(r.id)?'p27hl':''}"><td class="c p27z ${zc(r.p)}"><b>${r.p}</b></td><td class="c p27mv">${mv>0?`<span class="up" title="Subió ${mv}">▲</span>`:mv<0?`<span class="dn" title="Bajó ${-mv}">▼</span>`:'<span class="eq">–</span>'}</td><td><a class="v27t" href="#/equipos?team=${r.id}">${crest(r.id)}${tn(r.id)}</a></td><td class="c">${r.pj}</td><td class="c">${r.gf-r.gc>0?'+':''}${r.gf-r.gc}</td><td class="c"><span class="ptsb">${r.pts}</span></td></tr>`}).join('');
+  tabla=`<div class="box v27c"><h3>Tabla<span>${DIVS[m.div]}${fin?` · tras la fecha ${m.round}`:''}</span></h3><table class="v27tb p27tab"><tr><th class="c">#</th><th></th><th>Equipo</th><th class="c">PJ</th><th class="c">DG</th><th class="c">Pts</th></tr>${rowsH}</table>
+   <div class="p27leg"><span><i class="z-l"></i>Líder</span>${UP?'<span><i class="z-a"></i>Ascenso</span>':''}${R?'<span><i class="z-d"></i>Descenso</span>':''}${fin?'':'<span>▲▼ vs. fecha anterior</span>'}</div><a class="p27more" href="#/tablas?div=${m.div}">Tabla completa →</a></div>`}
  const pool=m.cup?(db.cupPlayers||[]):db.players,top=id=>pool.filter(p=>p.team===id&&p.goals>0).sort((x,y)=>y.goals-x.goals)[0];
  const ta=top(a),tb=top(b);
+ const gol=ta||tb?`<div class="box v27c"><h3>Goleador de cada equipo<span>${m.cup?'Copa THC':'liga'}</span></h3><div class="p27gol"><span>${crest(a)}${ta?`${esc(ta.name)} <b>${ta.goals}</b>`:'—'}</span><span>${tb?`<b>${tb.goals}</b> ${esc(tb.name)}`:'—'}${crest(b)}</span></div></div>`:'';
+ h+=`<div class="v27row" style="align-items:flex-start"><div style="flex:1 1 340px;min-width:0">${h2h}</div><div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px">${forma}${comp2}${gol}</div>${tabla?`<div style="flex:1 1 260px;min-width:0">${tabla}</div>`:''}</div>`;
+ // Goleadores, suspendidos, estadio
  let extra='';
- if(ta||tb)extra+=`<div class="box v27c"><h3>Goleador de cada equipo<span>${m.cup?'Copa THC':'liga'}</span></h3><div class="p27gol"><span>${ta?`${esc(ta.name)} <b>${ta.goals}</b>`:'—'}</span><span>${tb?`<b>${tb.goals}</b> ${esc(tb.name)}`:'—'}</span></div></div>`;
  if(!fin){const isNext=id=>teamMatches(id).filter(x=>x.status!=='fin'&&!!x.cup===!!m.cup).sort((x,y)=>matchRank(x)-matchRank(y))[0]?.id===m.id;
   if(isNext(a)||isNext(b)){const sus=suspendedFor(m).filter(r=>isNext(r.p.team));
    extra+=`<div class="box v27c"><h3>Suspendidos</h3>${sus.map(r=>`<div class="rw"><span>${esc(r.p.name)} <span class="mu">${tn(r.p.team)}</span></span><span>${suspMotivo(r)}</span></div>`).join('')||'<div class="rw"><span class="mu">Nadie suspendido.</span></div>'}</div>`}}
