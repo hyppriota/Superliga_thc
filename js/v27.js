@@ -115,7 +115,7 @@ function partido27(){
   if(out.length)h+=`<div class="box v27c p27jg"><h3>Qué está en juego</h3>${out.map(x=>`<p>${x}</p>`).join('')}</div>`;
  }
  // Cara a cara · forma + temporada · tabla
- const all=HIST.loaded?h2hAll(a,b).filter(x=>!(fin&&x.href===`#/fixture?div=${m.div}&round=${m.round}`&&x.year===curYear())):[];
+ const all=HIST.loaded?h2hAll(a,b):[];
  if(!HIST.loaded)loadHist();
  const s=h2hSum(all,a),f=HIST.loaded?h2hFact(a,b):null,tot=Math.max(1,s.n);
  const h2h=`<div class="box v27c p27h2h"><h3 style="justify-content:center">Cara a cara</h3>
@@ -124,7 +124,7 @@ function partido27(){
   <p class="p27fact">${f?f.txt:`${s.n} partido${s.n===1?'':'s'}, goles ${s.gf}-${s.gc}.`}</p>
   <div class="p27past">${all.slice(0,5).map(x=>`<a href="${x.href}"><span class="mu">${esc(x.comp)} ${x.year??''} · ${esc(x.tag)}</span><span class="p27pr">${tn(x.home)} ${crest(x.home)}<b>${x.hg} - ${x.ag}</b>${crest(x.away)} ${tn(x.away)}</span></a>`).join('')}</div>
   <a class="p27more" href="#/h2h?a=${a}&b=${b}">Ver todos los enfrentamientos →</a>`:`<p class="p27fact">${HIST.loaded?'Primer enfrentamiento registrado.':'Cargando historial…'}</p>`}</div>`;
- const prev=id=>teamMatches(id).filter(x=>x.status==='fin'&&x.id!==m.id&&(!fin||byRecent(x,m)>0)).sort(byRecent).slice(0,5).reverse();
+ const prev=id=>teamMatches(id).filter(x=>x.status==='fin'&&(!fin||x.id===m.id||byRecent(x,m)>0)).sort(byRecent).slice(0,5).reverse();
  const rs=(id,x)=>{const g=x.home===id?x.hg:x.ag,c=x.home===id?x.ag:x.hg;return g>c?'G':g<c?'P':'E'};
  const fl=id=>prev(id).map(x=>`<a class="p27fc ${rs(id,x)}" href="#/partido?id=${x.id}" title="${tn(x.home)} ${x.hg}-${x.ag} ${tn(x.away)}">${rs(id,x)}</a>`).join('')||'<span class="mu">—</span>';
  const forma=`<div class="box v27c"><h3 style="justify-content:center">Forma<span>últimos 5</span></h3><div class="p27forma"><div>${crest(a)}<b>${tn(a)}</b><span>${fl(a)}</span></div><div>${crest(b)}<b>${tn(b)}</b><span>${fl(b)}</span></div></div></div>`;
