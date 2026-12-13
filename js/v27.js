@@ -150,7 +150,7 @@ function partido27(){
  if(!fin){const isNext=id=>teamMatches(id).filter(x=>x.status!=='fin'&&!!x.cup===!!m.cup).sort((x,y)=>matchRank(x)-matchRank(y))[0]?.id===m.id;
   if(isNext(a)||isNext(b)){const sus=suspendedFor(m).filter(r=>isNext(r.p.team));
    extra+=`<div class="box v27c"><h3>Suspendidos</h3>${sus.map(r=>`<div class="rw"><span>${esc(r.p.name)} <span class="mu">${tn(r.p.team)}</span></span><span>${suspMotivo(r)}</span></div>`).join('')||'<div class="rw"><span class="mu">Nadie suspendido.</span></div>'}</div>`}}
- extra+=`<div class="box v27c"><h3>Estadio</h3>${stadiumImg(a)}<div class="v27std"><span>Nombre: <b>${esc(A?.stadium||'Por confirmar')}</b></span><span>Local: <b>${tn(a)}</b></span>${A?.fed?`<span>Federación: <b>${esc(A.fed)}</b></span>`:''}</div></div>`;
+ extra+=`<div class="box v27c"><h3>Estadio</h3>${stadiumImg(a)}<div class="v27std"><span>Nombre: <b>${esc(A?.stadium||'Por confirmar')}</b></span>${A?.fed?`<span>Federación: <b>${esc(A.fed)}</b></span>`:''}</div></div>`;
  h+=`<div class="v27row" style="align-items:flex-start">${extra.split('<div class="box v27c">').filter(Boolean).map(x=>`<div style="flex:1 1 300px;min-width:0"><div class="box v27c">${x}</div>`).join('')}</div>`;
  return h;
 }
