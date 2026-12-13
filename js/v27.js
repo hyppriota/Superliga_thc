@@ -89,7 +89,7 @@ function partido27(){
  let h=`<section class="p27hero" style="--ca:${ca};--cb:${cb}">
   <button class="p27back" onclick="goBack()">← Volver · ${esc(comp)}</button>
   <div class="p27row">${side(a)}<div class="p27mid">${mid}</div>${side(b,true)}</div>
-  <div class="p27ven">${esc(A?.stadium||'Estadio por confirmar')}</div></section>`;
+  <div class="p27ven"><img src="assets/icons/estadio.png" alt="" width="18" height="18">${esc(A?.stadium||'Estadio por confirmar')}</div></section>`;
  // Edición en la misma ficha (solo editores)
  if(edit)h+=`<div class="box v27c p27edit"><h3>Editar partido<span>marcador, estado y eventos</span></h3>${matchEd(db.matches.find(x=>x.id===m.id)||(db.cup||[]).find(x=>x.id===m.id))}</div>`;
  // Eventos
