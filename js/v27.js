@@ -74,3 +74,75 @@ function equipo27(t){
  h+=`<div class="box v27c" id="v27-pla"><h3>Plantel ${curYear()??''}<span>${pl.length} jugadores</span></h3>${sq||'<div class="empty">Sin jugadores cargados.</div>'}</div>`;
  return h;
 }
+
+/* ---- Ficha del partido 2027 (en prueba con el interruptor v27) ---- */
+const golIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" role="img" aria-label="Gol"><circle cx="12" cy="12" r="9"></circle><path d="m12 7 4 3-1.5 5h-5L8 10z"></path></svg>';
+function partido27(){
+ const m=findMatch(S.mid);if(!m)return v27bar()+'<div class="empty">No encontré ese partido.</div>';
+ const a=m.home,b=m.away,A=T(a),B=T(b),fin=m.status==='fin',live=m.status==='vivo';
+ const comp=m.cup?`Copa THC · ${FASE_NOM[m.fase]||m.fase}${m.leg===2?' · Vuelta':m.leg===3?' · Tercer partido':cupLeg(m.llave,2)?' · Ida':''}`:`${DIVS[m.div]} · Fecha ${m.round}`;
+ const st=!m.cup?standings(m.div,fin?m.round:undefined):[],pos=id=>st.findIndex(r=>r.id===id)+1,row=id=>st.find(r=>r.id===id);
+ const ca=teamColor(A),cb=teamColor(B);
+ const side=(id,right)=>`<a href="#/equipos?team=${id}" class="p27team${right?' r':''}${isLight(teamColor(T(id)))?' lt':''}">${right?'':`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}</span>`}${crest(id)}${right?`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}</span>`:''}</a>`;
+ const mid=fin||live?`<div class="p27sc">${m.hg} - ${m.ag}</div><span>${fin?'Final':'En juego'}${m.pl!=null&&m.pv!=null?` · penales ${m.pl}-${m.pv}`:''}</span>`:`<div class="p27sc vs">vs</div><span>${esc(m.time||'Por jugar')}</span>`;
+ const dts=A?.dt&&B?.dt?` · DT ${esc(A.dt)} vs ${esc(B.dt)}`:'';
+ let h=v27bar()+`<section class="p27hero" style="--ca:${ca};--cb:${cb}">
+  <a class="p27back" href="${m.cup?'#/copa':`#/fixture?div=${m.div}&round=${m.round}`}">← ${esc(comp)}</a>
+  <div class="p27row">${side(a)}<div class="p27mid">${mid}</div>${side(b,true)}</div>
+  <div class="p27ven">${esc(A?.stadium||'Estadio por confirmar')}${dts}</div></section>`;
+ // Eventos
+ if(fin||live){
+  const ev=m.ev||[],who=e=>e.t==='OG'?e.team:anyP(e.p)?.team;
+  const col=id=>{const g=ev.filter(e=>(e.t==='G'||e.t==='OG')&&who(e)===id).map(e=>e.t==='OG'?`<span>Autogol ${golIco}</span>`:`<span>${PN(e.p)} ${golIco}</span>`);
+   const c=ev.filter(e=>(e.t==='Y'||e.t==='R')&&who(e)===id).map(e=>`<span>${PN(e.p)} <i class="p27card ${e.t}"></i></span>`);return g.join('')+c.join('')};
+  const mv=ev.find(e=>e.t==='M');
+  h+=`<div class="box v27c p27ev"><h3>${fin?'Resultado':'En vivo'}</h3>${ev.length?`<div class="p27evg"><div class="l">${col(a)}</div><div class="r">${col(b)}</div></div>${mv?`<div class="p27mvp">MVP <b>${PN(mv.p)}</b> · ${tn(anyP(mv.p)?.team)}</div>`:''}`:'<div class="empty">Sin eventos cargados.</div>'}</div>`;
+ }
+ // Qué está en juego
+ if(!m.cup&&!fin&&st.length){
+  const n=st.length,R=RELEG[m.div]||0,UP=m.div==='sl2'?3:0,cl=clinches(m.div),out=[];
+  [a,b].forEach(id=>{const p=pos(id),P=row(id).pts,tags=cl[id]||[];
+   if(tags.includes('champ'))out.push(`<b>${tn(id)}</b> ya es campeón.`);
+   else if(p===1)out.push(`<b>${tn(id)}</b> es líder, ${P-st[1].pts>0?`con ${P-st[1].pts} punto${P-st[1].pts===1?'':'s'} de ventaja`:'igualado con el segundo'}.`);
+   else if(UP&&p<=UP)out.push(`<b>${tn(id)}</b> está en zona de ascenso.`);
+   if(R&&p>n-R){const s=st[n-R-1];out.push(`<b>${tn(id)}</b> está en zona de descenso, a ${s.pts-P} punto${s.pts-P===1?'':'s'} de salir (${tn(s.id)}, ${n-R}º, tiene ${s.pts}).`)}
+   else if(R&&p>1&&p<=n-R){const d=P-st[n-R].pts;if(d<=3)out.push(`<b>${tn(id)}</b> está a ${d} punto${d===1?'':'s'} de la zona de descenso.`)}
+   if(p===2||p===3){const o=st.filter(r=>r.pts===P&&r.id!==id);if(o.length)out.push(`<b>${tn(id)}</b> pelea el ${p}º lugar: igualado en ${P} con ${o.map(r=>tn(r.id)).join(' y ')}.`)
+    else if(p===2&&st[2])out.push(`<b>${tn(id)}</b> defiende el 2º lugar: le saca ${P-st[2].pts} a ${tn(st[2].id)}.`)}
+  });
+  if(out.length)h+=`<div class="box v27c p27jg"><h3>Qué está en juego</h3>${out.map(x=>`<p>${x}</p>`).join('')}</div>`;
+ }
+ // Cara a cara · forma + temporada · tabla
+ const all=HIST.loaded?h2hAll(a,b).filter(x=>!(fin&&x.href===`#/fixture?div=${m.div}&round=${m.round}`&&x.year===curYear())):[];
+ if(!HIST.loaded)loadHist();
+ const s=h2hSum(all,a),f=HIST.loaded?h2hFact(a,b):null,tot=Math.max(1,s.n);
+ const h2h=`<div class="box v27c p27h2h"><h3 style="justify-content:center">Cara a cara</h3>
+  ${all.length?`<div class="p27boxes"><div>${crest(a)}<b style="background:${ca}">${s.w}</b><span>Victorias</span></div><div><b class="d">${s.d}</b><span>Empates</span></div><div>${crest(b)}<b style="background:${cb}">${s.l}</b><span>Victorias</span></div></div>
+  <div class="p27bar"><i style="width:${s.w/tot*100}%;background:${ca}"></i><i style="width:${s.d/tot*100}%" class="d"></i><i style="width:${s.l/tot*100}%;background:${cb}"></i></div>
+  <p class="p27fact">${f?f.txt:`${s.n} partido${s.n===1?'':'s'}, goles ${s.gf}-${s.gc}.`}</p>
+  <div class="p27past">${all.slice(0,5).map(x=>`<a href="${x.href}"><span class="mu">${esc(x.comp)} ${x.year??''} · ${esc(x.tag)}</span><span class="p27pr">${tn(x.home)} ${crest(x.home)}<b>${x.hg} - ${x.ag}</b>${crest(x.away)} ${tn(x.away)}</span></a>`).join('')}</div>
+  <a class="p27more" href="#/h2h?a=${a}&b=${b}">Ver todos los enfrentamientos →</a>`:`<p class="p27fact">${HIST.loaded?'Primer enfrentamiento registrado.':'Cargando historial…'}</p>`}</div>`;
+ const prev=id=>teamMatches(id).filter(x=>x.status==='fin'&&x.id!==m.id&&(!fin||byRecent(x,m)>0)).sort(byRecent).slice(0,5).reverse();
+ const rs=(id,x)=>{const g=x.home===id?x.hg:x.ag,c=x.home===id?x.ag:x.hg;return g>c?'G':g<c?'P':'E'};
+ const fl=id=>prev(id).map(x=>`<a class="p27fc ${rs(id,x)}" href="#/partido?id=${x.id}" title="${tn(x.home)} ${x.hg}-${x.ag} ${tn(x.away)}">${rs(id,x)}</a>`).join('')||'<span class="mu">—</span>';
+ const forma=`<div class="box v27c"><h3 style="justify-content:center">Forma<span>últimos 5</span></h3><div class="p27forma"><div>${crest(a)}<b>${tn(a)}</b><span>${fl(a)}</span></div><div>${crest(b)}<b>${tn(b)}</b><span>${fl(b)}</span></div></div></div>`;
+ let comp2='';
+ if(!m.cup&&row(a)&&row(b)){const ra=row(a),rb=row(b);
+  const L=[['Posición',pos(a)+'º',pos(b)+'º',pos(a)<pos(b)?'a':pos(b)<pos(a)?'b':''],['Puntos',ra.pts,rb.pts,ra.pts>rb.pts?'a':rb.pts>ra.pts?'b':''],['Victorias',ra.g,rb.g,ra.g>rb.g?'a':rb.g>ra.g?'b':''],['Empates',ra.e,rb.e,''],['Derrotas',ra.p,rb.p,ra.p<rb.p?'a':rb.p<ra.p?'b':''],['Goles a favor',ra.gf,rb.gf,ra.gf>rb.gf?'a':rb.gf>ra.gf?'b':''],['Goles en contra',ra.gc,rb.gc,ra.gc<rb.gc?'a':rb.gc<ra.gc?'b':'']];
+  comp2=`<div class="box v27c"><h3>La temporada hasta ahora</h3><table class="p27cmp">${L.map(([l,x,y,w])=>`<tr><td class="${w==='a'?'w':''}" style="--c:${ca}">${x}</td><td class="mu">${l}</td><td class="${w==='b'?'w':''} r" style="--c:${cb}">${y}</td></tr>`).join('')}</table></div>`}
+ let tabla='';
+ if(st.length){const ids=new Set([a,b]),keep=st.map((r,i)=>({...r,p:i+1})).filter(r=>r.p<=3||ids.has(r.id)||Math.abs(r.p-pos(a))<=1||Math.abs(r.p-pos(b))<=1);
+  tabla=`<div class="box v27c"><h3 style="justify-content:center">Tabla</h3><table class="v27tb">${keep.map(r=>`<tr class="${ids.has(r.id)?'p27hl':''}"><td class="c"><b>${r.p}</b></td><td><a class="v27t" href="#/equipos?team=${r.id}">${crest(r.id)}${tn(r.id)}</a></td><td class="c">${r.pts}</td></tr>`).join('')}</table><a class="p27more" href="#/tablas?div=${m.div}">Tabla completa →</a></div>`}
+ h+=`<div class="v27row" style="align-items:flex-start"><div style="flex:1 1 340px;min-width:0">${h2h}</div><div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px">${forma}${comp2}</div>${tabla?`<div style="flex:1 1 260px;min-width:0">${tabla}</div>`:''}</div>`;
+ // Goleadores, suspendidos, estadio
+ const pool=m.cup?(db.cupPlayers||[]):db.players,top=id=>pool.filter(p=>p.team===id&&p.goals>0).sort((x,y)=>y.goals-x.goals)[0];
+ const ta=top(a),tb=top(b);
+ let extra='';
+ if(ta||tb)extra+=`<div class="box v27c"><h3>Goleador de cada equipo<span>${m.cup?'Copa THC':'liga'}</span></h3><div class="p27gol"><span>${ta?`${esc(ta.name)} <b>${ta.goals}</b>`:'—'}</span><span>${tb?`<b>${tb.goals}</b> ${esc(tb.name)}`:'—'}</span></div></div>`;
+ if(!fin){const isNext=id=>teamMatches(id).filter(x=>x.status!=='fin'&&!!x.cup===!!m.cup).sort((x,y)=>matchRank(x)-matchRank(y))[0]?.id===m.id;
+  if(isNext(a)||isNext(b)){const sus=suspendedFor(m).filter(r=>isNext(r.p.team));
+   extra+=`<div class="box v27c"><h3>Suspendidos</h3>${sus.map(r=>`<div class="rw"><span>${esc(r.p.name)} <span class="mu">${tn(r.p.team)}</span></span><span>${suspMotivo(r)}</span></div>`).join('')||'<div class="rw"><span class="mu">Nadie suspendido.</span></div>'}</div>`}}
+ extra+=`<div class="box v27c"><h3>Estadio</h3>${stadiumImg(a)}<div class="v27std"><span>Nombre: <b>${esc(A?.stadium||'Por confirmar')}</b></span><span>Local: <b>${tn(a)}</b></span>${A?.fed?`<span>Federación: <b>${esc(A.fed)}</b></span>`:''}</div></div>`;
+ h+=`<div class="v27row" style="align-items:flex-start">${extra.split('<div class="box v27c">').filter(Boolean).map(x=>`<div style="flex:1 1 300px;min-width:0"><div class="box v27c">${x}</div>`).join('')}</div>`;
+ return h;
+}

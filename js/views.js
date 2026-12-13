@@ -186,7 +186,7 @@ const V={
  },
 
  records(){return recordsView()},
- partido(){return partidoView()},
+ partido(){return v27()?partido27():partidoView()},
  disciplina(){
   const ligaRows=disciplineRows(db.players,false).sort((a,b)=>b.pend-a.pend||(b.cerca?1:0)-(a.cerca?1:0)||b.gen-a.gen);
   const copaRows=disciplineRows(db.cupPlayers||[],true).sort((a,b)=>b.pend-a.pend||b.gen-a.gen);
