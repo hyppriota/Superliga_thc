@@ -7,7 +7,7 @@ function setV27(on){try{on?localStorage.setItem('v27','1'):localStorage.removeIt
 const v27bar=()=>`<div class="v27bar"><span><b>Diseño 2027</b> · versión de prueba, solo la ves tú</span><button onclick="setV27(0)">Volver al diseño actual</button></div>`;
 function teamColor(t){if(t.color)return t.color;let h=0;for(const c of t.name)h+=c.charCodeAt(0);return`hsl(${h%360},55%,34%)`}
 /* Fotos de estadios (en assets/estadios/<id del equipo>.webp). */
-const STADIUM_IMG={thc9:'assets/estadios/thc9.webp',thc16:'assets/estadios/thc16.webp',thc4:'assets/estadios/thc4.webp'};
+const STADIUM_IMG={thc9:'assets/estadios/thc9.webp',thc16:'assets/estadios/thc16.webp',thc4:'assets/estadios/thc4.webp',thc10:'assets/estadios/thc10.webp',sl23:'assets/estadios/sl23.webp',thc15:'assets/estadios/thc15.webp',thc1:'assets/estadios/thc1.webp',sl22:'assets/estadios/sl22.webp',thc5:'assets/estadios/thc5.webp'};
 const stadiumImg=id=>STADIUM_IMG[id]?`<img class="v27simg" src="${STADIUM_IMG[id]}" alt="Estadio ${esc(T(id)?.stadium||'')}" loading="lazy">`:'';
 /* ¿Color claro? (para usar texto oscuro encima) */
 function isLight(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165}
