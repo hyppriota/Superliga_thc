@@ -78,7 +78,7 @@ function equipo27(t){
 /* ---- Ficha del partido 2027 (en prueba con el interruptor v27) ---- */
 const golIco='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" role="img" aria-label="Gol"><circle cx="12" cy="12" r="9"></circle><path d="m12 7 4 3-1.5 5h-5L8 10z"></path></svg>';
 function partido27(){
- const m=findMatch(S.mid);if(!m)return v27bar()+'<div class="empty">No encontré ese partido.</div>';
+ const m=findMatch(S.mid);if(!m)return '<div class="empty">No encontré ese partido.</div>';
  const a=m.home,b=m.away,A=T(a),B=T(b),fin=m.status==='fin',live=m.status==='vivo';
  const comp=m.cup?`Copa THC · ${FASE_NOM[m.fase]||m.fase}${m.leg===2?' · Vuelta':m.leg===3?' · Tercer partido':cupLeg(m.llave,2)?' · Ida':''}`:`${DIVS[m.div]} · Fecha ${m.round}`;
  const st=!m.cup?standings(m.div,fin?m.round:undefined):[],pos=id=>st.findIndex(r=>r.id===id)+1,row=id=>st.find(r=>r.id===id);
@@ -86,7 +86,7 @@ function partido27(){
  const side=(id,right)=>`<a href="#/equipos?team=${id}" class="p27team${right?' r':''}${isLight(teamColor(T(id)))?' lt':''}">${right?'':`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}</span>`}${crest(id)}${right?`<span class="p27tn"><b>${tn(id)}</b>${!m.cup&&pos(id)?`<span>${pos(id)}º · ${row(id).pts} pts</span>`:''}</span>`:''}</a>`;
  const mid=fin||live?`<div class="p27sc">${m.hg} - ${m.ag}</div><span>${fin?'Final':'En juego'}${m.pl!=null&&m.pv!=null?` · penales ${m.pl}-${m.pv}`:''}</span>`:`<div class="p27sc vs">vs</div><span>${esc(m.time||'Por jugar')}</span>`;
  const dts=A?.dt&&B?.dt?` · DT ${esc(A.dt)} vs ${esc(B.dt)}`:'';
- let h=v27bar()+`<section class="p27hero" style="--ca:${ca};--cb:${cb}">
+ let h=`<section class="p27hero" style="--ca:${ca};--cb:${cb}">
   <a class="p27back" href="${m.cup?'#/copa':`#/fixture?div=${m.div}&round=${m.round}`}">← ${esc(comp)}</a>
   <div class="p27row">${side(a)}<div class="p27mid">${mid}</div>${side(b,true)}</div>
   <div class="p27ven">${esc(A?.stadium||'Estadio por confirmar')}${dts}</div></section>`;
