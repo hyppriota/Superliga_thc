@@ -145,6 +145,7 @@ function upd(id,k,v){
  const m=findM(id);if(!m)return;
  const kickoff=k==='status'&&v==='vivo'&&m.status!=='vivo';
  if(kickoff&&S.evShut===id)S.evShut=null;
+ if(k==='status'&&v==='fin'&&S.evOpen===id)S.evOpen=null;
  const finish=k==='status'&&v==='fin'&&m.status!=='fin';
  // Momento en que se finaliza: define el orden real (último partido, forma del equipo)
  if(k==='status'){if(v==='fin'&&m.status!=='fin')m.fin_at=new Date().toISOString();else if(v!=='fin')m.fin_at=null}
