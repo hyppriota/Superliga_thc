@@ -98,7 +98,7 @@ function matchEd(m){
 }
 function mrow(m){
  const st=m.status,lab=st==='fin'?'Final':st==='vivo'?'En juego':(m.time||'—');
- let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Ficha del partido" onclick="goPartido('${m.id}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':escLine(m)+h2hLine(m)}`;
+ let h=`<div class="m ${st}"><span class="st">${esc(lab)}</span><a class="r" href="#/equipos?team=${m.home}">${tn(m.home)}${crest(m.home)}</a><span class="sc" style="cursor:pointer" title="Ficha del partido" onclick="goPartido('${m.id}')">${st==='prox'?'vs':m.hg+' - '+m.ag}</span><a href="#/equipos?team=${m.away}">${crest(m.away)}${tn(m.away)}</a></div><div class="ven">🏟 ${esc(T(m.home)?.stadium||'Estadio por confirmar')}</div>${evline(m)}${st==='fin'?'':h2hLine(m)}`;
  if(edit)h+=matchEd(m);
  return h;
 }
@@ -368,7 +368,7 @@ function insights(dv){
  // Cara a cara de la próxima fecha: nunca le ganó, nunca le marcó, racha en el cruce
  const nx=db.matches.filter(m=>m.div===dv&&m.status!=='fin').sort((a,b)=>a.round-b.round),nr=nx[0]?.round;
  nx.filter(m=>m.round===nr).forEach(m=>{const f=h2hFact(m.home,m.away);if(f)add(f.tid,f.sc,'neu','h2h',`Fecha ${nr}: ${f.txt}`)});
- nx.filter(m=>m.round===nr).forEach((m,i)=>scenarios(m).forEach((x,j)=>add(x.tid,x.sc,x.k==='releg'?'down':'up','esc'+i+j,`Fecha ${nr}: ${x.txt}.`)));
+ nx.filter(m=>m.round===nr).forEach((m,i)=>scenarios(m).forEach((x,j)=>add(x.tid,x.sc,'up','esc'+i+j,`Fecha ${nr}: ${x.txt}.`)));
  // Líder: ventaja sobre el 2º (si el título no está definido)
  const st=standings(dv),cl=clinches(dv);
  if(st.length>1&&!(cl[st[0].id]||[]).includes('champ')){const d=st[0].pts-st[1].pts;if(d>=4)add(st[0].id,d*1.1,'neu','lider',`${tl(st[0].id)} le saca ${B(d+' puntos')} al segundo`)}

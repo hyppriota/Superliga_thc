@@ -29,14 +29,10 @@ function scenarios(m){
  const W=sim(3,0),D=sim(1,1),L=sim(0,3),out=[];
  [[m.home,W,L],[m.away,L,W]].forEach(([x,win,loss])=>{
   let done=false;
-  for(const k of ['champ','promo','safe']){
+  for(const k of ['champ','promo']){
    if(done||now[x].has(k))continue;
    if(win[x].has(k)&&D[x].has(k)){out.push({tid:x,k,sc:ESC_SC[k]+2,txt:`<b>${tn(x)}</b> ${ESC_TXT[k]} si gana o empata`});done=true}
    else if(win[x].has(k)){out.push({tid:x,k,sc:ESC_SC[k],txt:`Si <b>${tn(x)}</b> gana, ${ESC_TXT[k]}`});done=true}
-  }
-  if(!now[x].has('releg')){
-   if(loss[x].has('releg')&&D[x].has('releg'))out.push({tid:x,k:'releg',sc:ESC_SC.releg+2,txt:`Si <b>${tn(x)}</b> no gana, desciende`});
-   else if(loss[x].has('releg'))out.push({tid:x,k:'releg',sc:ESC_SC.releg,txt:`Si <b>${tn(x)}</b> pierde, desciende`});
   }
  });
  // final directa por el título: los dos primeros se enfrentan y uno puede consagrarse
