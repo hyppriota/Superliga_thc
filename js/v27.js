@@ -112,6 +112,7 @@ function partido27(){
    if(p===2||p===3){const o=st.filter(r=>r.pts===P&&r.id!==id);if(o.length)out.push(`<b>${tn(id)}</b> pelea el ${p}º lugar: igualado en ${P} con ${o.map(r=>tn(r.id)).join(' y ')}.`)
     else if(p===2&&st[2])out.push(`<b>${tn(id)}</b> defiende el 2º lugar: le saca ${P-st[2].pts} a ${tn(st[2].id)}.`)}
   });
+  scenarios(m).slice().reverse().forEach(x=>out.unshift(`${x.txt}.`));
   if(out.length)h+=`<div class="box v27c p27jg"><h3>Qué está en juego</h3>${out.map(x=>`<p>${x}</p>`).join('')}</div>`;
  }
  // Cara a cara · forma + temporada · tabla
