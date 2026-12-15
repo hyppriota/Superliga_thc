@@ -235,6 +235,9 @@ function suspendedFor(m){
 
 /* Orden aproximado (sin fechas): para partidos por jugar, y como respaldo si falta fin_at.
    La copa se considera posterior a la liga; dentro de la copa manda la fase y luego el partido. */
+/* Orden de los partidos dentro de una fecha: los que tienen "orden" (partidos destacados) van al final;
+   el resto mantiene su orden de siempre. Se usa en todas las listas de partidos de una fecha. */
+const byOrden=list=>list.map((m,i)=>[m,i]).sort((a,b)=>(a[0].orden??0)-(b[0].orden??0)||a[1]-b[1]).map(x=>x[0]);
 const matchRank=m=>m.cup?9000+(FASE_ORD[m.fase]||0)*10+(m.leg||0):(m.round||0);
 /* Orden real de los partidos jugados: el momento en que se marcaron como "Finalizado"
    (fin_at). Si a un partido viejo le falta ese dato, se usa el orden aproximado. */

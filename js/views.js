@@ -14,7 +14,7 @@ const V={
   const cur=ms.filter(m=>m.status!=='fin').sort((a,b)=>a.round-b.round)[0];
   const curR=cur?cur.round:rounds[rounds.length-1];
   const curMs=ms.filter(m=>m.round===curR);
-  const resumen=curMs.length?`<div class="box"><h3>${divHeader(S.div)}<span>Fecha ${curR}</span></h3>${curMs.map(mrow).join('')}</div>`:'';
+  const resumen=curMs.length?`<div class="box"><h3>${divHeader(S.div)}<span>Fecha ${curR}</span></h3>${byOrden(curMs).map(mrow).join('')}</div>`:'';
   return seg()+seasonBar(S.div)+resumen+insightsBox(S.div)+`<div class="box"><h3>${divHeader(S.div)}<span>Posiciones</span></h3><div style="overflow-x:auto"><table class="postab"><tr><th>#</th><th style="text-align:left">Equipo</th><th>PTS</th><th title="Partidos jugados">PJ</th><th title="Ganados">G</th><th title="Empatados">E</th><th title="Perdidos">P</th><th title="Goles a favor : en contra">GF:GC</th><th title="Diferencia de gol" style="border-left:1px solid var(--ln)">+/-</th><th style="border-left:1px solid var(--ln)">Forma</th><th>Próximo</th></tr>`+
    t.map((r,i)=>{const dg=r.gf-r.gc;return`<tr class="${z(i)}"><td><span class="pos">${i+1}</span>${mv(r.id,i)}</td><td class="n"><a href="#/equipos?team=${r.id}">${crest(r.id)}${tn(r.id)}</a>${clinchTag(cl[r.id]||[])}</td><td><span class="ptsb">${r.pts}</span></td><td>${r.pj}</td><td>${r.g}</td><td>${r.e}</td><td>${r.p}</td><td class="mu">${r.gf}:${r.gc}</td><td style="border-left:1px solid var(--ln)">${dg>0?'+'+dg:dg}</td><td style="border-left:1px solid var(--ln)"><div class="frm">${formGuide(r.id,S.div)}</div></td><td>${nextOpp(r.id,S.div)}</td></tr>`}).join('')+
    `</table></div><div class="lg"><i style="background:var(--gd)"></i>${champ?'Campeón':'Líder'}${S.div==='thc'?'<i style="background:var(--lv)"></i>Descenso a SuperLiga 2 ('+RELEG.thc+')':'<i style="background:var(--bl)"></i>Ascenso a SuperLiga THC (3)<i style="background:var(--lv)"></i>Descenso a Ligas Regionales ('+RELEG.sl2+')'} · Las etiquetas Campeón, Ascendido y Descendido aparecen cuando ya es matemáticamente seguro · ▲▼ posición vs. la fecha anterior · Forma: de más antiguo (izq.) a más reciente (der.), luego el próximo rival</div></div>
@@ -25,7 +25,7 @@ const V={
   if(pastSeason())return seg()+seasonBar(S.div)+histFixture(S.div,S.season);
   const ms=db.matches.filter(m=>m.div===S.div),rounds=[...new Set(ms.map(m=>m.round))].sort((a,b)=>a-b);
   if(S.round==null||!rounds.includes(S.round)){const cur=ms.filter(m=>m.status!=='fin').sort((a,b)=>a.round-b.round)[0];S.round=cur?cur.round:rounds[rounds.length-1]}
-  const list=ms.filter(m=>m.round===S.round).map((m,i)=>[m,i]).sort((a,b)=>(a[0].orden??0)-(b[0].orden??0)||a[1]-b[1]).map(x=>x[0]);   // "orden": partidos destacados al final de la fecha
+  const list=byOrden(ms.filter(m=>m.round===S.round));
   return seg()+seasonBar(S.div)+`<div class="seg">${rounds.map(r=>`<button class="${r===S.round?'on':''}" onclick="go('fixture',{round:${r}})">Fecha ${r}</button>`).join('')}</div>`+
    `<div class="box"><h3>${divHeader(S.div)}<span>Fecha ${S.round??'—'} de ${rounds.length}</span></h3>${list.map(mrow).join('')||'<div class="empty">Sin partidos en esta fecha.</div>'}</div>`+V.nextSusp();
  },
