@@ -25,7 +25,7 @@ const V={
   if(pastSeason())return seg()+seasonBar(S.div)+histFixture(S.div,S.season);
   const ms=db.matches.filter(m=>m.div===S.div),rounds=[...new Set(ms.map(m=>m.round))].sort((a,b)=>a-b);
   if(S.round==null||!rounds.includes(S.round)){const cur=ms.filter(m=>m.status!=='fin').sort((a,b)=>a.round-b.round)[0];S.round=cur?cur.round:rounds[rounds.length-1]}
-  const list=ms.filter(m=>m.round===S.round);
+  const list=ms.filter(m=>m.round===S.round).map((m,i)=>[m,i]).sort((a,b)=>(a[0].orden??0)-(b[0].orden??0)||a[1]-b[1]).map(x=>x[0]);   // "orden": partidos destacados al final de la fecha
   return seg()+seasonBar(S.div)+`<div class="seg">${rounds.map(r=>`<button class="${r===S.round?'on':''}" onclick="go('fixture',{round:${r}})">Fecha ${r}</button>`).join('')}</div>`+
    `<div class="box"><h3>${divHeader(S.div)}<span>Fecha ${S.round??'—'} de ${rounds.length}</span></h3>${list.map(mrow).join('')||'<div class="empty">Sin partidos en esta fecha.</div>'}</div>`+V.nextSusp();
  },
