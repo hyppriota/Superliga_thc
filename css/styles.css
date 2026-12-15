@@ -403,3 +403,8 @@ a.h2hrow:hover b{text-decoration:underline}
 .p27tn .p27dt{font-size:12px;opacity:.85}
 .p27ven{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:400;opacity:1}.p27ven img{display:block;width:20px;height:20px;filter:drop-shadow(0 1px 2px #0007)}
 .escf{padding:0 12px 8px;font-size:12px;text-align:center;color:#0b6b3c;font-weight:600}
+/* Celular: la etiqueta Campeón/Ascendido/Descendido baja debajo del nombre y no tapa los puntos */
+@media(max-width:600px){
+ .postab td.n{flex-wrap:wrap;row-gap:2px;overflow:hidden}
+ .postab td.n .clinch{flex-basis:100%;width:max-content;max-width:max-content;margin:0 0 0 29px;font-size:8px;padding:0 5px}
+}
