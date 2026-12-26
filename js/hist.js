@@ -192,3 +192,14 @@ function copaChampBox(){
  const fin=llaveAgg('FINAL-01');if(!fin?.decided)return'';
  return `<div class="box"><div class="rw" style="padding:12px"><span>🏆 Campeón Copa THC ${curYear()}: <a href="#/equipos?team=${fin.winner}">${crest(fin.winner)}${tn(fin.winner)}</a></span></div></div>`;
 }
+/* Palmarés: campeón de cada año (liga de la división elegida y Copa THC), con los títulos
+   cargados a mano más el de la Copa en curso apenas se define la final. */
+function champsBox(comp){
+ const list=allTitles().filter(t=>t.titulo===COMP_TIT[comp]).sort((a,b)=>+b.temporada-+a.temporada);
+ if(!list.length)return'';
+ const name=comp==='copa'?'Copa THC':DIVS[comp];
+ const n={};list.forEach(t=>{const k=t.team_id||t.equipo;n[k]=(n[k]||0)+1});
+ const rows=list.map(t=>`<div class="rw"><span><b style="font-weight:600;display:inline-block;min-width:44px">${esc(t.temporada)}</b>${hteam(t.team_id,t.equipo||'')}</span><span class="mu">${n[t.team_id||t.equipo]>1?n[t.team_id||t.equipo]+' títulos':''}</span></div>`);
+ const id='chp-'+comp,top=rows.slice(0,6),rest=rows.slice(6);
+ return `<div class="box"><h3>🏆 Campeones · ${name}<span>${list.length} temporada${list.length===1?'':'s'}</span></h3>${top.join('')}${rest.length?`<div id="${id}" class="hide">${rest.join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}</div>`;
+}
