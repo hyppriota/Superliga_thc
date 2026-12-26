@@ -276,11 +276,19 @@ function clinches(dv){
 /* Títulos del equipo: los cargados a mano (tabla "titulos") + el campeón de la Copa THC de la
    temporada actual, que sale solo de la final. Si se corrige el resultado de la final, cambia solo. */
 function allTitles(){
- const base=db.titulos||[];
+ let base=db.titulos||[];
  const yr=(db.temporadas||[]).find(s=>s.is_current)?.year;
- const fin=yr!=null?llaveAgg('FINAL-01'):null;
+ if(yr==null)return base;
+ const y=String(yr),has=re=>base.some(x=>String(x.temporada)===y&&re.test(x.titulo));
+ /* Campeón de liga de la temporada en curso: apenas queda definido matemáticamente. */
+ [['thc','Campeón SuperLiga THC',/superliga thc/i],['sl2','Campeón SuperLiga 2',/superliga 2/i]].forEach(([dv,tit,re])=>{
+  if(has(re))return;
+  const c=Object.entries(clinches(dv)).find(([,t])=>t.includes('champ'));
+  if(c)base=[...base,{id:'auto-'+dv+'-'+y,team_id:c[0],temporada:y,titulo:tit,auto:true}];
+ });
+ const fin=llaveAgg('FINAL-01');
  if(!fin?.decided)return base;
- const y=String(yr),isCopa=x=>String(x.temporada)===y&&/copa thc/i.test(x.titulo);
+ const isCopa=x=>String(x.temporada)===y&&/copa thc/i.test(x.titulo);
  return[...base.filter(x=>!isCopa(x)),{id:'auto-copa-'+y,team_id:fin.winner,temporada:y,titulo:'Campeón Copa THC',auto:true}];
 }
 
