@@ -187,6 +187,7 @@ const V={
 
  records(){return recordsView()},
  cierre(){return cierreView()},
+ sorteo(){return sorteoView()},
  partido(){return partido27()},
  disciplina(){
   const ligaRows=disciplineRows(db.players,false).sort((a,b)=>b.pend-a.pend||(b.cerca?1:0)-(a.cerca?1:0)||b.gen-a.gen);
@@ -221,7 +222,7 @@ const V={
  editor(){
   const to=()=>db.teams.filter(t=>t.div!=='reg').sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
   const divOpts=Object.entries(DIVS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-  return `<div class="box"><h3>Temporada ${curYear()??''}</h3><div class="f"><button class="pri" onclick="go('cierre')">Cerrar temporada y abrir la siguiente</button></div><div class="lg">Archiva la temporada, carga campeones, ascensos y descensos, y abre la temporada nueva.</div></div>
+  return `<div class="box"><h3>Temporada ${curYear()??''}</h3><div class="f"><button class="pri" onclick="go('cierre')">Cerrar temporada y abrir la siguiente</button><button onclick="go('sorteo')">Fixture y sorteo de la copa</button></div><div class="lg">Primero se cierra la temporada (archiva, carga campeones, ascensos y descensos y abre la nueva). Después se generan los fixtures y se sortea la copa.</div></div>
   <div class="box"><h3>Nuevo equipo</h3><div class="f"><input id="tnm" placeholder="Nombre"><select id="td">${divOpts}</select><select id="tf"><option value="">Federación (opcional)</option><option>Tucapelandia (TFA)</option><option>Islas Hyppia (HYFF)</option><option>Carling (histórico)</option></select><button class="pri" onclick="addTeam()">Agregar equipo</button></div></div>
   <div class="box"><h3>Nuevo jugador</h3><div class="f"><input id="pn" placeholder="Nombre"><select id="pt">${to()}</select><select id="pp"><option value="">Posición (opcional)</option><option value="POR">Arquero</option><option value="DEF">Defensa</option><option value="MED">Mediocampo</option><option value="DEL">Delantero</option></select><button class="pri" onclick="addPlayer()">Agregar jugador</button></div></div>
   <div class="box"><h3>Nuevo partido de liga</h3><div class="f"><select id="md">${divOpts}</select><input id="mr" type="number" min="1" placeholder="Fecha" style="width:80px"><select id="mh">${to()}</select><select id="ma">${to()}</select><button class="pri" onclick="addMatch()">Agregar partido</button></div></div>

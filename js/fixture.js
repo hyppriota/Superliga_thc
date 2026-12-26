@@ -17,6 +17,8 @@
       cumplen todo se queda uno de los que tienen menos dobles. */
 const FIX_RULES={maxRun:2,win:5,winMax:3,minGap:8};
 
+/* Con ligas chicas no caben 8 fechas entre ida y vuelta: se exige lo que alcance. */
+const fixGap=N=>Math.min(FIX_RULES.minGap,Math.floor((N-1)/2));
 function fixRng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 function fixShuffle(a,rnd){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -64,7 +66,7 @@ function fixTry(N,bye,rnd,maxNodes=20000){
   const idaF={};first.forEach((ps,f)=>ps.forEach(([h,a])=>{idaF[Math.min(h,a)+'-'+Math.max(h,a)]=f}));
   const used=new Array(N-1).fill(false),seq=[],L=N-1;let nodes=0;
   const ok=(cand,f)=>{
-   for(const[h,a]of cand){if(f-idaF[Math.min(h,a)+'-'+Math.max(h,a)]<FIX_RULES.minGap)return false}
+   for(const[h,a]of cand){if(f-idaF[Math.min(h,a)+'-'+Math.max(h,a)]<fixGap(N))return false}
    const rounds=[...first,...seq.map(j=>inv[j]),cand];
    const S=fixSeqs(rounds,N,bye),end=rounds.length===2*L;
    return S.every(s=>fixSeqOk(s,end));
@@ -105,7 +107,7 @@ function generateFixture(teams,{seed=Date.now(),tries=300}={}){
 
 /* Revisión independiente de un fixture (sirve también para uno cargado a mano). */
 function checkFixture(teams,rounds){
- const out={errors:[],teams:{}},pair={};
+ const out={errors:[],teams:{}},pair={},gap=fixGap(teams.length+teams.length%2);
  rounds.forEach((ms,f)=>{const seen=new Set();ms.forEach(m=>{
   [m.home,m.away].forEach(t=>{if(seen.has(t))out.errors.push(`Fecha ${f+1}: ${t} juega dos veces`);seen.add(t)});
   const k=[m.home,m.away].sort().join('|');(pair[k]=pair[k]||[]).push({f,home:m.home});
@@ -113,7 +115,7 @@ function checkFixture(teams,rounds){
  teams.forEach((a,i)=>teams.slice(i+1).forEach(b=>{const k=[a,b].sort().join('|'),p=pair[k]||[];
   if(p.length!==2)out.errors.push(`${a} vs ${b}: ${p.length} partidos (deben ser 2)`);
   else{if(p[0].home===p[1].home)out.errors.push(`${a} vs ${b}: los dos partidos en la misma cancha`);
-   if(Math.abs(p[1].f-p[0].f)<FIX_RULES.minGap)out.errors.push(`${a} vs ${b}: ida y vuelta separadas por ${Math.abs(p[1].f-p[0].f)} fechas`)}}));
+   if(Math.abs(p[1].f-p[0].f)<gap)out.errors.push(`${a} vs ${b}: ida y vuelta separadas por ${Math.abs(p[1].f-p[0].f)} fechas`)}}));
  teams.forEach(t=>{
   const seq=[];rounds.forEach((ms,f)=>{const m=ms.find(m=>m.home===t||m.away===t);seq.push(m?(m.home===t?'L':'V'):'-')});
   const v=seq.filter(x=>x!=='-');let run=1,maxRun=1,br=0,win=0;
@@ -127,4 +129,21 @@ function checkFixture(teams,rounds){
  out.ok=!out.errors.length&&Object.values(out.teams).every(r=>r.ok);
  return out;
 }
-if(typeof module!=='undefined')module.exports={generateFixture,checkFixture,fixCircle};
+/* Sorteo de la Copa THC (formato 2026): 16avos, octavos, cuartos y semis a ida y vuelta
+   (tercer partido si hay empate), final a partido único. Los cabezas de serie (los dos
+   finalistas de la edición anterior) van a las llaves 01 y 16, en mitades opuestas del
+   cuadro: solo pueden cruzarse en la final. Juegan la vuelta de local. El resto se sortea:
+   rivales y quién empieza de local. Devuelve [{llave, home (local en la ida), away}]. */
+function cupDraw(teams,seeds,{seed=Date.now()}={}){
+ const rnd=fixRng(seed),pad=n=>String(n).padStart(2,'0'),n=teams.length/2;
+ if(teams.length%2)return null;
+ const sd=(seeds||[]).filter(t=>teams.includes(t)).slice(0,2);
+ const rest=fixShuffle(teams.filter(t=>!sd.includes(t)),rnd);
+ const ll=[];
+ for(let k=1;k<=n;k++)ll.push({llave:'16AVOS-'+pad(k),a:null,b:null});
+ const slots=[0,n-1];
+ sd.forEach((t,i)=>{ll[slots[i]].b=t;ll[slots[i]].a=rest.pop()});   // cabeza de serie: vuelta en casa
+ ll.forEach(x=>{if(!x.a){const p=[rest.pop(),rest.pop()];if(rnd()<0.5)p.reverse();x.a=p[0];x.b=p[1]}});
+ return ll.map(x=>({llave:x.llave,home:x.a,away:x.b}));
+}
+if(typeof module!=='undefined')module.exports={generateFixture,checkFixture,fixCircle,cupDraw};

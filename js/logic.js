@@ -103,7 +103,7 @@ function llaveAgg(ll){
 /* Partidos que la app crea sola. El id es fijo por llave y partido (ej. "CUARTOS-01-L2"):
    si dos editores lo generan a la vez, terminan apuntando a la misma fila en vez de duplicarla. */
 function autoCup(fase,llave,leg,home,away){
- const id=`${llave}-L${leg}`;
+ const id=`s${SEASON_ID}-${llave}-L${leg}`; // con la temporada: los ids no se repiten de un año a otro
  Data.autoIds.add(id);
  db.cup.push({id,fase,llave,leg,home,away,hg:0,ag:0,pl:null,pv:null,status:'prox',ev:[]});
 }

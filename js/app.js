@@ -2,7 +2,7 @@
 let db={temporadas:[],teams:[],players:[],matches:[],cup:[],cupPlayers:[],camisetas:[],titulos:[],records:[]};
 let edit=false,loaded=false;
 const S={view:'tablas',div:'thc',round:null,team:null,q:'',formDir:'prev',copaView:'lista',bracketSel:null,h2h:null,evOpen:null};
-const VIEWS=['tablas','fixture','copa','jugadores','equipos','records','disciplina','h2h','partido','buscar','editor','cierre'];
+const VIEWS=['tablas','fixture','copa','jugadores','equipos','records','disciplina','h2h','partido','buscar','editor','cierre','sorteo'];
 const app=document.getElementById('app');
 
 /* ---- Navegación con la URL (#/vista?parametros) ----
