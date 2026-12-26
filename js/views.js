@@ -219,7 +219,7 @@ const V={
  },
 
  editor(){
-  const to=()=>db.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  const to=()=>db.teams.filter(t=>t.div!=='reg').sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
   const divOpts=Object.entries(DIVS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   return `<div class="box"><h3>Temporada ${curYear()??''}</h3><div class="f"><button class="pri" onclick="go('cierre')">Cerrar temporada y abrir la siguiente</button></div><div class="lg">Archiva la temporada, carga campeones, ascensos y descensos, y abre la temporada nueva.</div></div>
   <div class="box"><h3>Nuevo equipo</h3><div class="f"><input id="tnm" placeholder="Nombre"><select id="td">${divOpts}</select><select id="tf"><option value="">Federación (opcional)</option><option>Tucapelandia (TFA)</option><option>Islas Hyppia (HYFF)</option><option>Carling (histórico)</option></select><button class="pri" onclick="addTeam()">Agregar equipo</button></div></div>
