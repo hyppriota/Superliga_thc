@@ -29,7 +29,7 @@ const hteam=(id,name)=>T(id)?`<a href="#/equipos?team=${id}">${crest(id)}${tn(id
 const hteamR=(id,name)=>T(id)?`<a class="r" href="#/equipos?team=${id}">${tn(id)}${crest(id)}</a>`:`<span class="r">${esc(name||'')}${crestByName(name)}</span>`;
 function onlyChampBox(comp,y){
  const c=champOf(comp,y);
- return `<div class="box"><h3>${comp==='copa'?'Copa THC':DIVS[comp]} ${y}</h3>${c?`<div class="rw" style="padding:14px 12px"><span>🏆 Campeón: ${hteam(c.team_id,'')}</span></div>`:''}<div class="empty">De esta temporada solo se conserva el campeón: los resultados se perdieron.</div></div>`;
+ return `<div class="box"><h3>${comp==='copa'?'Copa THC':DIVS[comp]} ${y}</h3>${c?`<div class="rw" style="padding:14px 12px"><span>🏆 Campeón: ${hteam(c.team_id,c.equipo||'')}</span></div>`:''}<div class="empty">De esta temporada solo se conserva el campeón: los resultados se perdieron.</div></div>`;
 }
 const histLoading=()=>{loadHist();return'<div class="empty">Cargando temporada…</div>'};
 
@@ -94,7 +94,7 @@ function histCopa(y){
  const K=histLlaves(y),ks=Object.values(K);
  if(!ks.length)return onlyChampBox('copa',y);
  const c=champOf('copa',y),fin=ks.find(k=>k.fase==='FINAL');
- const champ=`<div class="box"><div class="rw" style="padding:12px"><span>🏆 Campeón Copa THC ${y}: ${fin?(fin.win===fin.A.n?hteam(fin.A.id,fin.A.n):hteam(fin.B.id,fin.B.n)):c?hteam(c.team_id,''):'—'}</span></div></div>`;
+ const champ=`<div class="box"><div class="rw" style="padding:12px"><span>🏆 Campeón Copa THC ${y}: ${fin?(fin.win===fin.A.n?hteam(fin.A.id,fin.A.n):hteam(fin.B.id,fin.B.n)):c?hteam(c.team_id,c.equipo||''):'—'}</span></div></div>`;
  return champ+(S.copaView==='bracket'?histBracket(K):histCopaLista(K));
 }
 function histCopaLista(K){
