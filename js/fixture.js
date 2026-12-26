@@ -93,8 +93,9 @@ function generateFixture(teams,{seed=Date.now(),tries=300}={}){
  for(let t=0;t<tries;t++){
   const draw=fixShuffle(list,rnd),bye=odd?draw.indexOf(null):-1;
   const R=fixTry(N,bye,rnd);if(!R)continue;
-  const b=fixSeqs(R,N,bye).reduce((s,q)=>s+fixBreaks(q),0);
-  if(!best||b<best.b)best={R,draw,bye,b};
+  // lo más parejo posible: primero que ningún equipo tenga muchos dobles, después el total
+  const per=fixSeqs(R,N,bye).filter((_,i)=>i!==bye).map(fixBreaks),b=per.reduce((s,x)=>s+x,0),mx=Math.max(...per),sc=mx*1000+b;
+  if(!best||sc<best.sc)best={R,draw,bye,b,sc};
  }
  if(!best)return null;
  const{R,draw,bye}=best;
