@@ -74,7 +74,7 @@ function histJugadores(dv,y){
   const top=g.slice(0,6),rest=g.slice(6,TOP_MAX),id='hrk-'+key+dv+y;
   const row=(j,i)=>`<div class="rw"><span>${i+1}. <b style="font-weight:600">${esc(j.nombre)}</b> <span class="mu">${j.team_id&&T(j.team_id)?tn(j.team_id):esc(j.equipo||'')}</span></span><b>${j[key]}</b></div>`;
   return `<div class="box"><h3>${icon} ${label} ${y}</h3>${top.map(row).join('')||'<div class="empty">Sin datos.</div>'}${rest.length?`<div id="${id}" class="hide">${rest.map((j,i)=>row(j,i+6)).join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}</div>`};
- return rank('goles','Goleadores','⚽')+rank('mvp','Ranking MVP','🏅')+allTimeScorersBox(dv)+`<div class="lg">Datos tal como se registraron esa temporada.</div>`;
+ return champLine(dv,y)+rank('goles','Goleadores','⚽')+rank('mvp','Ranking MVP','🏅')+allTimeScorersBox(dv)+`<div class="lg">Datos tal como se registraron esa temporada.</div>`;
 }
 
 /* ---- Copa de temporadas pasadas: lista y bracket ---- */
@@ -192,14 +192,8 @@ function copaChampBox(){
  const fin=llaveAgg('FINAL-01');if(!fin?.decided)return'';
  return `<div class="box"><div class="rw" style="padding:12px"><span>🏆 Campeón Copa THC ${curYear()}: <a href="#/equipos?team=${fin.winner}">${crest(fin.winner)}${tn(fin.winner)}</a></span></div></div>`;
 }
-/* Palmarés: campeón de cada año (liga de la división elegida y Copa THC), con los títulos
-   cargados a mano más el de la Copa en curso apenas se define la final. */
-function champsBox(comp){
- const list=allTitles().filter(t=>t.titulo===COMP_TIT[comp]).sort((a,b)=>+b.temporada-+a.temporada);
- if(!list.length)return'';
- const name=comp==='copa'?'Copa THC':DIVS[comp];
- const n={};list.forEach(t=>{const k=t.team_id||t.equipo;n[k]=(n[k]||0)+1});
- const rows=list.map(t=>`<div class="rw"><span><b style="font-weight:600;display:inline-block;min-width:44px">${esc(t.temporada)}</b>${hteam(t.team_id,t.equipo||'')}</span><span class="mu">${n[t.team_id||t.equipo]>1?n[t.team_id||t.equipo]+' títulos':''}</span></div>`);
- const id='chp-'+comp,top=rows.slice(0,6),rest=rows.slice(6);
- return `<div class="box"><h3>🏆 Campeones · ${name}<span>${list.length} temporada${list.length===1?'':'s'}</span></h3>${top.join('')}${rest.length?`<div id="${id}" class="hide">${rest.join('')}</div><span class="vm" id="${id}b" onclick="toggleList('${id}')">Ver más</span>`:''}</div>`;
+/* Campeón de una temporada (liga elegida), en una línea arriba de los goleadores. */
+function champLine(dv,y){
+ const c=allTitles().find(t=>t.titulo===COMP_TIT[dv]&&+t.temporada===+y);
+ return c?`<div class="box"><div class="rw" style="padding:12px"><span>🏆 Campeón ${DIVS[dv]} ${esc(y)}: ${hteam(c.team_id,c.equipo||'')}</span></div></div>`:'';
 }
