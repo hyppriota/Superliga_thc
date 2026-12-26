@@ -9,7 +9,7 @@ const CUP_N={'16AVOS':16,OCTAVOS:8,CUARTOS:4,SEMIFINAL:2,FINAL:1};
 const FASE_ORD={'16AVOS':1,OCTAVOS:2,CUARTOS:3,SEMIFINAL:4,FINAL:5};
 const STATUS_ORD={fin:0,vivo:1,prox:2};
 const POSORD={DEL:0,MED:1,DEF:2,POR:3};
-const EV_KEY={G:'goals',M:'mvp',Y:'yc',R:'rc'};
+const EV_KEY={G:'goals',M:'mvp',Y:'yc',R:'rc',A:'as'};
 
 const T=id=>db.teams.find(t=>t.id===id);
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -48,13 +48,13 @@ function rankPlayers(list,valueOf,key,scope){
 }
 function recompute(){
  const prevDone={};(db.cupPlayers||[]).forEach(c=>{if(c.suspDone)prevDone[c.id]=c.suspDone});
- const P={};db.players.forEach(p=>{p.goals=p.mvp=p.yc=p.rc=0;P[p.id]=p});
+ const P={};db.players.forEach(p=>{p.goals=p.mvp=p.yc=p.rc=p.as=0;P[p.id]=p});
  CUPMAP={};RECENT={liga:{},copa:{}};
  const mark=(scope,id,k,v)=>{const r=RECENT[scope][id]||(RECENT[scope][id]={});if(!(r[k]>=v))r[k]=v};
  db.matches.forEach(m=>(m.ev||[]).forEach((e,i)=>{const p=P[e.p],k=EV_KEY[e.t];if(!p||!k)return;
   p[k]++;mark('liga',p.id,k,recencyValue(m)+i)}));
  db.cup.forEach(m=>(m.ev||[]).forEach((e,i)=>{const p=P[e.p],k=EV_KEY[e.t];if(!p||!k)return;
-  const c=CUPMAP[p.id]||(CUPMAP[p.id]={id:p.id,name:p.name,team:p.team,goals:0,mvp:0,yc:0,rc:0});c[k]++;
+  const c=CUPMAP[p.id]||(CUPMAP[p.id]={id:p.id,name:p.name,team:p.team,goals:0,mvp:0,yc:0,rc:0,as:0});c[k]++;
   mark('copa',p.id,k,recencyValue({...m,cup:true})+i)}));
  db.cupPlayers=Object.values(CUPMAP).map(c=>({...c,suspDone:prevDone[c.id]||0}));
 }

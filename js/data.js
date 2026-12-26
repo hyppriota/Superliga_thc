@@ -58,14 +58,19 @@ const Data={
   const kits=Promise.resolve().then(()=>sb.from('camisetas').select('*')).catch(()=>({data:[]}));
   const tits=Promise.resolve().then(()=>sb.from('titulos').select('*')).catch(()=>({data:[]}));
   const recs=Promise.resolve().then(()=>sb.from('records').select('*')).catch(()=>({data:[]}));
-  const[se,t,p,m,cp,cm,ks,ts,rs]=await Promise.all([
-   sb.from('temporadas').select('*'),sb.from('teams').select('*'),sb.from('players').select('*'),
-   sb.from('matches').select('*'),sb.from('cup_players').select('*'),sb.from('cup_matches').select('*'),kits,tits,recs]);
-  const err=se.error||t.error||p.error||m.error||cp.error||cm.error;
-  if(err)throw err;
-  if(!t.data.length)throw new Error('La base de datos no tiene equipos cargados.');
+  // Primero la temporada activa: partidos y copa se traen solo de esa temporada (las anteriores
+  // quedan en la base, ya archivadas en las tablas hist_*). Los jugadores siguen de una a otra.
+  const se=await sb.from('temporadas').select('*');
+  if(se.error)throw se.error;
   const cur=se.data.find(s=>s.is_current)||se.data[0];
   SEASON_ID=cur?cur.id:null;
+  const bySeason=q=>SEASON_ID!=null?q.eq('season_id',SEASON_ID):q;
+  const[t,p,m,cp,cm,ks,ts,rs]=await Promise.all([
+   sb.from('teams').select('*'),sb.from('players').select('*'),
+   bySeason(sb.from('matches').select('*')),bySeason(sb.from('cup_players').select('*')),bySeason(sb.from('cup_matches').select('*')),kits,tits,recs]);
+  const err=t.error||p.error||m.error||cp.error||cm.error;
+  if(err)throw err;
+  if(!t.data.length)throw new Error('La base de datos no tiene equipos cargados.');
   const d={temporadas:se.data,teams:t.data,players:p.data.map(fromDbPlayer),matches:m.data.map(fromDbMatch),
    cup:cm.data.map(fromDbCup),cupPlayers:cp.data.map(fromDbPlayer),camisetas:(ks&&!ks.error&&ks.data)||[],titulos:(ts&&!ts.error&&ts.data)||[],records:(rs&&!rs.error&&rs.data)||[]};
   this.takeSnapshot(d);

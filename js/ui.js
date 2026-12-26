@@ -86,7 +86,7 @@ function evEditor(m){
 /* Controles de edición de un partido (marcador, estado, hora, eventos). */
 function matchEd(m){
  let h='';
-  const opts=sel=>'<option value="">Por definir</option>'+db.teams.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('');
+  const opts=sel=>'<option value="">Por definir</option>'+db.teams.filter(t=>t.div!=='reg').map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('');
   h+=(m.status==='vivo'?suspLine(m):'')+`<div class="ed">
   ${m.llave?`<select onchange="upd('${m.id}','home',this.value)">${opts(m.home)}</select><select onchange="upd('${m.id}','away',this.value)">${opts(m.away)}</select>`:''}
   <input type="number" min="0" inputmode="numeric" aria-label="Goles local" value="${m.hg}" onchange="upd('${m.id}','hg',this.value)"><input type="number" min="0" inputmode="numeric" aria-label="Goles visita" value="${m.ag}" onchange="upd('${m.id}','ag',this.value)">

@@ -186,6 +186,7 @@ const V={
  },
 
  records(){return recordsView()},
+ cierre(){return cierreView()},
  partido(){return partido27()},
  disciplina(){
   const ligaRows=disciplineRows(db.players,false).sort((a,b)=>b.pend-a.pend||(b.cerca?1:0)-(a.cerca?1:0)||b.gen-a.gen);
@@ -220,7 +221,8 @@ const V={
  editor(){
   const to=()=>db.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
   const divOpts=Object.entries(DIVS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-  return `<div class="box"><h3>Nuevo equipo</h3><div class="f"><input id="tnm" placeholder="Nombre"><select id="td">${divOpts}</select><select id="tf"><option value="">Federación (opcional)</option><option>Tucapelandia (TFA)</option><option>Islas Hyppia (HYFF)</option><option>Carling (histórico)</option></select><button class="pri" onclick="addTeam()">Agregar equipo</button></div></div>
+  return `<div class="box"><h3>Temporada ${curYear()??''}</h3><div class="f"><button class="pri" onclick="go('cierre')">Cerrar temporada y abrir la siguiente</button></div><div class="lg">Archiva la temporada, carga campeones, ascensos y descensos, y abre la temporada nueva.</div></div>
+  <div class="box"><h3>Nuevo equipo</h3><div class="f"><input id="tnm" placeholder="Nombre"><select id="td">${divOpts}</select><select id="tf"><option value="">Federación (opcional)</option><option>Tucapelandia (TFA)</option><option>Islas Hyppia (HYFF)</option><option>Carling (histórico)</option></select><button class="pri" onclick="addTeam()">Agregar equipo</button></div></div>
   <div class="box"><h3>Nuevo jugador</h3><div class="f"><input id="pn" placeholder="Nombre"><select id="pt">${to()}</select><select id="pp"><option value="">Posición (opcional)</option><option value="POR">Arquero</option><option value="DEF">Defensa</option><option value="MED">Mediocampo</option><option value="DEL">Delantero</option></select><button class="pri" onclick="addPlayer()">Agregar jugador</button></div></div>
   <div class="box"><h3>Nuevo partido de liga</h3><div class="f"><select id="md">${divOpts}</select><input id="mr" type="number" min="1" placeholder="Fecha" style="width:80px"><select id="mh">${to()}</select><select id="ma">${to()}</select><button class="pri" onclick="addMatch()">Agregar partido</button></div></div>
   <div class="box"><h3>Nuevo partido de copa</h3><div class="f"><select id="cf">${CUP_FASES.map(f=>`<option>${f}</option>`).join('')}</select><input id="cl" placeholder="Llave (ej: OCTAVOS-01)" size="16"><select id="cg"><option value="1">Ida / único</option><option value="2">Vuelta</option><option value="3">Tercer partido</option></select><select id="ch">${to()}</select><select id="cw">${to()}</select><button class="pri" onclick="addCup()">Agregar partido de copa</button></div><div class="lg">Después de crearlo, los resultados y eventos se cargan desde la pestaña Copa con el botón Eventos de cada partido.</div></div>
