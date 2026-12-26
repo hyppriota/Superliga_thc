@@ -8,7 +8,8 @@
    5. abre la temporada nueva (vacía: el fixture se carga después).
    Todo lo que se escribe en el archivo usa upsert con id fijo, así que si algo falla a mitad
    de camino se puede volver a ejecutar sin duplicar nada. */
-const PROMO_N=2;
+const PROMO_N=3;      // SuperLiga 2: los 3 primeros ascienden (igual que en la tabla)
+const LIGA_N=16;      // equipos por liga "hasta nuevo aviso"
 const NOTA={champ:'Campeón',champUp:'Campeón · ascendió a la SuperLiga THC',up:'Ascendió a la SuperLiga THC',
  downThc:'Descendió a SuperLiga 2',downReg:'Descendió a ligas regionales'};
 const FEDS=['Islas Hyppia (HYFF)','Tucapelandia (TFA)'];
@@ -19,8 +20,10 @@ function cierrePlan(){
  const st={thc:standings('thc'),sl2:standings('sl2')};
  const fin=llaveAgg('FINAL-01');
  const up=st.sl2.slice(0,PROMO_N).map(r=>r.id),downThc=st.thc.slice(-RELEG.thc).map(r=>r.id),downReg=st.sl2.slice(-RELEG.sl2).map(r=>r.id);
- return{y,pend,st,champ:{thc:st.thc[0]?.id,sl2:st.sl2[0]?.id,copa:fin?.decided?fin.winner:null},up,downThc,downReg,
-  ready:!pend.thc.length&&!pend.sl2.length&&!pend.copa.length&&!!fin?.decided};
+ const nNew=(S.cierreNew||[]).length,size={thc:st.thc.length-downThc.length+up.length,sl2:st.sl2.length-up.length-downReg.length+downThc.length+nNew};
+ return{y,pend,st,champ:{thc:st.thc[0]?.id,sl2:st.sl2[0]?.id,copa:fin?.decided?fin.winner:null},up,downThc,downReg,size,
+  sizeOk:size.thc===LIGA_N&&size.sl2===LIGA_N,
+  ready:!pend.thc.length&&!pend.sl2.length&&!pend.copa.length&&!!fin?.decided&&size.thc===LIGA_N&&size.sl2===LIGA_N};
 }
 
 function cierreView(){
@@ -44,8 +47,12 @@ function cierreView(){
  <div class="box"><h3>Llegan de ligas regionales<span>a la SuperLiga 2 ${ny}</span></h3>${nuevosHtml||'<div class="empty">Ninguno agregado.</div>'}
   <div class="f"><input id="cnn" placeholder="Nombre del equipo"><select id="cnf">${FEDS.map(f=>`<option>${f}</option>`).join('')}</select><button onclick="cierreAddNew()">Agregar</button></div>
   <div class="lg">El escudo, el DT, el estadio y los colores se completan después en su perfil.</div></div>
+ <div class="box"><h3>Equipos en ${ny}</h3>
+  <div class="rw"><span>SuperLiga THC</span><b style="color:${P.size.thc===LIGA_N?'var(--ok,#2a7)':'var(--lv)'}">${P.size.thc} de ${LIGA_N}</b></div>
+  <div class="rw"><span>SuperLiga 2</span><b style="color:${P.size.sl2===LIGA_N?'var(--ok,#2a7)':'var(--lv)'}">${P.size.sl2} de ${LIGA_N}</b></div>
+  ${P.size.sl2<LIGA_N?`<div class="lg">Faltan ${LIGA_N-P.size.sl2} equipo${LIGA_N-P.size.sl2===1?'':'s'} de ligas regionales para completar la SuperLiga 2.</div>`:''}</div>
  <div class="box"><button class="pri" style="width:100%;padding:12px" ${P.ready?'':'disabled'} onclick="runCierre()">Cerrar temporada ${y} y abrir ${ny}</button>
-  ${P.ready?'':'<div class="lg">Falta terminar los partidos de arriba.</div>'}</div>`;
+  ${P.ready?'':`<div class="lg">${P.sizeOk?'Falta terminar los partidos de arriba.':'Las dos ligas tienen que quedar con '+LIGA_N+' equipos.'}</div>`}</div>`;
 }
 function cierreAddNew(){
  const n=document.getElementById('cnn').value.trim(),f=document.getElementById('cnf').value;
@@ -86,7 +93,7 @@ function cierreRows(P){
 }
 
 async function runCierre(){
- const P=cierrePlan();if(!P.ready)return toast('Todavía hay partidos sin terminar.','error');
+ const P=cierrePlan();if(!P.ready)return toast(P.sizeOk?'Todavía hay partidos sin terminar.':`Las dos ligas tienen que quedar con ${LIGA_N} equipos.`,'error');
  const y=P.y,ny=y+1,nuevos=S.cierreNew||[];
  if(db.temporadas.some(s=>s.year===ny&&s.is_current))return toast(`La temporada ${ny} ya está abierta.`,'error');
  if(!await confirmDialog(`Se archiva la temporada ${y}, se cargan los campeones, ${P.up.length} equipos ascienden, ${P.downThc.length+P.downReg.length} descienden${nuevos.length?`, llegan ${nuevos.length} de ligas regionales`:''} y se abre la temporada ${ny}. Las tablas quedarán vacías hasta que cargues el fixture nuevo. ¿Seguir?`,'Cerrar temporada'))return;
